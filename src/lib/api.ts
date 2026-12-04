@@ -32,14 +32,17 @@ async function post<T = any>(path: string, body: unknown): Promise<T> {
 
 /* OTP is sent to the customer's email via Resend API (Gomzi Lifesciences).
    In development the API also returns the code for convenience. */
-export const sendOtp = (mobile: string, email?: string) =>
-	post<{ verification_id: string; otp?: string; channel?: string }>('/inquiry-otp/send', {
+export const sendOtp = (mobile: string, email: string) => {
+	const cleanEmail = email.trim()
+	if (!cleanEmail) return Promise.reject(new Error('Email is required to send OTP.'))
+	return post<{ verification_id: string; otp?: string; channel?: string }>('/inquiry-otp/send', {
 		mobile,
 		country_code: '+91',
-		...(email ? { email } : {}),
+		email: cleanEmail,
 		channel: 'email',
 		purpose: 'gls-sample-booking',
 	})
+}
 export const verifyOtp = (verification_id: string, otp: string) => post('/inquiry-otp/verify', { verification_id, otp })
 
 export interface Customer { name: string; company: string; mobile: string; email: string; addr1: string; addr2: string; city: string; pin: string; state: string; gst: string; terms: boolean }

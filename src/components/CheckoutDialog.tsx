@@ -476,7 +476,6 @@ export default function CheckoutDialog() {
 			</ol>
 			{step === 2 && otp ? (
 				<OtpPanel
-					mobile={cust.mobile}
 					email={cust.email}
 					session={otp}
 					onBack={() => go(1)}

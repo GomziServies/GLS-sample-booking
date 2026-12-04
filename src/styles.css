@@ -238,7 +238,8 @@ main.wrap{min-height:70vh}
 .more-card p{color:var(--ink-soft)}
 .back{display:inline-block;margin-top:24px;font-family:var(--display);font-weight:700;text-decoration:none;color:var(--ink-soft)}
 .back:hover{color:var(--lime-deep)}
-.view .formcard{max-width:820px;margin-bottom:20px}
+.view .formcard{max-width:820px;margin:0 auto 20px}
+.view-sub .page-head .lede{margin:14px auto 22px;text-align:center}
 .new-tag{display:inline-block;margin-left:6px;font-size:11px;font-weight:800;background:var(--amber);color:#2b2000;border-radius:6px;padding:1px 6px;vertical-align:middle}
 footer{margin-top:56px;padding:28px 0 calc(24px + env(safe-area-inset-bottom,0px))}
 footer .wrap.foot{display:flex;flex-direction:column;gap:6px}

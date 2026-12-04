@@ -6,7 +6,6 @@ export interface OtpSession { verification_id: string; otp?: string }
 /* Reusable OTP UI. Renders the dialog body and footer; the parent places them in its dialog.
    `devOtp` is only returned by the API in development and fills the "Preview mode" box. */
 export default function OtpPanel({
-	mobile,
 	email,
 	session,
 	onBack,
@@ -14,8 +13,7 @@ export default function OtpPanel({
 	onResend,
 	children,
 }: {
-	mobile: string
-	email?: string
+	email: string
 	session: OtpSession
 	onBack: () => void
 	onOk: () => Promise<void> | void
@@ -81,11 +79,8 @@ export default function OtpPanel({
 
 	const body = (
 		<>
-			<p style={{ textAlign: 'center' }}>
-				Enter the 6-digit code sent to{' '}
-				<b>
-					{email || `+91 ${mobile.slice(0, 5)} ${mobile.slice(5)}`}
-				</b>
+			<p style={{ textAlign: 'center', overflowWrap: 'anywhere' }}>
+				Enter the 6-digit code sent to <b>{email}</b>
 			</p>
 			<div className='otp-boxes' role='group' aria-label='One-time password'>
 				{digits.map((d, i) => (

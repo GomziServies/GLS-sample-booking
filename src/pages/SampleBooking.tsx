@@ -275,7 +275,7 @@ function PricingView() {
 	}
 
 	return (
-		<section className='view'>
+		<section className='view view-sub'>
 			<BackLink />
 			<div className='page-head'>
 				<h1 className='bar'>Price your own formula</h1>
@@ -460,11 +460,11 @@ function ConsultView() {
 				`What they want to make: ${d.idea}`,
 				d.ingredients && `Ingredients and dosages: ${d.ingredients}`,
 				`To discuss: ${d.topics}`,
-				'Confidentiality declarations accepted, mobile verified by OTP.',
+				'Confidentiality declarations accepted, email verified by OTP.',
 			]
 				.filter(Boolean)
 				.join('\n'),
-			details: { kind: 'rnd_consultation', ref, ...rest, preferredDate: date, preferredSlot: slot, confidentialityAccepted: true, mobileVerified: true, at: new Date().toISOString() },
+			details: { kind: 'rnd_consultation', ref, ...rest, preferredDate: date, preferredSlot: slot, confidentialityAccepted: true, emailVerified: true, at: new Date().toISOString() },
 		})
 		setOtpOpen(false)
 		setDone({ ref, d })
@@ -472,7 +472,7 @@ function ConsultView() {
 	}
 
 	return (
-		<section className='view'>
+		<section className='view view-sub'>
 			<BackLink />
 			<div className='page-head'>
 				<h1 className='bar'>Book an R&amp;D consultation</h1>
@@ -513,7 +513,7 @@ function ConsultView() {
 								</div>
 							</label>
 							<label className='f'>
-								Email
+								Email <span className='opt'>(we’ll send an OTP)</span>
 								<input name='email' type='email' autoComplete='email' required {...cls(bad, 'email')} />
 							</label>
 						</div>
@@ -591,7 +591,7 @@ function ConsultView() {
 						{err}
 					</p>
 					<button className='btn btn-primary btn-block' type='submit' style={{ marginTop: 6 }} disabled={busy}>
-						Verify mobile and book
+						Verify email and book
 					</button>
 				</form>
 			)}
@@ -599,18 +599,18 @@ function ConsultView() {
 			{/* OTP dialog (used by the consultation form) */}
 			<Dialog open={otpOpen} onClose={() => setOtpOpen(false)} labelledBy='oTitle'>
 				<div className='dlg-head'>
-					<h3 id='oTitle'>Verify your mobile</h3>
+					<h3 id='oTitle'>Verify your email</h3>
 					<CloseX />
 				</div>
 				{otp && data && (
 					<OtpPanel
-						mobile={data.mobile}
+						email={data.email}
 						session={otp}
 						onBack={() => setOtpOpen(false)}
 						onOk={book}
 						onResend={async () => {
 							setOtp(await sendOtp(data.mobile, data.email))
-							toast('New code sent')
+							toast(`New code sent to ${data.email}`)
 						}}>
 						{(body, foot) => (
 							<>
@@ -650,7 +650,7 @@ function InvoiceView() {
 	}
 
 	return (
-		<section className='view'>
+		<section className='view view-sub'>
 			<BackLink />
 			<div className='page-head'>
 				<h1 className='bar'>Download Sample Order Invoice</h1>
