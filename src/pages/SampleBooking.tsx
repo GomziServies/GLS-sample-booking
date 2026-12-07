@@ -5,6 +5,7 @@ import ComboDialog from '../components/ComboDialog'
 import Dialog, { CloseX, Tick } from '../components/Dialog'
 import { Footer, goHome, Header } from '../components/Layout'
 import OtpPanel, { type OtpSession } from '../components/OtpPanel'
+import PriceRequestModal from '../components/PriceRequestModal'
 import ProductDialog from '../components/ProductDialog'
 import CustomDemandModal from '../components/CustomDemandModal'
 import { Toast, useShop } from '../components/ShopContext'
@@ -734,6 +735,7 @@ export default function SampleBooking() {
 			</main>
 			<Footer />
 			<ProductDialog />
+			<PriceRequestModal />
 			<ComboDialog />
 			<CustomDemandModal />
 			<CartDrawer />

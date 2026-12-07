@@ -30,7 +30,7 @@ function OptionChips({ id, label, options, value, onChange }: { id: string; labe
 /* Right-side cart panel. Opens on "Add to cart" and from the header cart button.
    Order: cart lines, totals and checkout, then "You may also like". */
 export default function CartDrawer() {
-	const { box, drawerOpen, closeDrawer, removeAt, updateAt, quickAdd, openProduct, openCheckout } = useShop()
+	const { box, drawerOpen, closeDrawer, removeAt, updateAt, quickAdd, openProduct, openCheckout, openCartPriceRequest } = useShop()
 	const sub = subtotalOf(box)
 	const count = box.reduce((a, i) => a + itemCount(i), 0)
 	const related = relatedTo(box)
@@ -206,6 +206,19 @@ export default function CartDrawer() {
 						</button>
 						<button className='btn btn-ghost btn-block' type='button' data-close>
 							Continue shopping
+						</button>
+						<button
+							className='btn btn-request-price btn-block'
+							type='button'
+							onClick={() => {
+								closeDrawer()
+								openCartPriceRequest()
+							}}>
+							<svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2.1' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
+								<path d='M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z' />
+								<line x1='7' y1='7' x2='7.01' y2='7' />
+							</svg>
+							Request Pricing
 						</button>
 					</div>
 				)}

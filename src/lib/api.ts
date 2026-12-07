@@ -156,6 +156,37 @@ export const INQUIRY_SUBJECTS: Record<InquiryKind, string> = { pricing: 'Price y
 export const submitInquiry = async (kind: InquiryKind, d: { name: string; email: string; mobile: string; message: string; details: Record<string, unknown> }) =>
 	post('/contact-inquiry', await withVisitorTracking({ ...d, subject: INQUIRY_SUBJECTS[kind], source: `${SOURCE}#${kind}` }))
 
+export interface PriceRequestResponse {
+	request_id: string
+	request_type: 'product' | 'cart'
+	listed_total: number
+	negotiated_price: number | null
+	createdAt: string
+}
+
+export async function submitSamplePriceRequest(d: {
+	request_type: 'product' | 'cart'
+	customer: { name: string; mobile: string }
+	negotiated_price?: number | null
+	description: string
+	items: CartItem[]
+}): Promise<PriceRequestResponse> {
+	const tracked = await withVisitorTracking({
+		name: d.customer.name,
+		mobile: d.customer.mobile,
+		message: d.description,
+	})
+	const visitor_id = typeof (tracked as any)?.details?.visitor_id === 'string' ? (tracked as any).details.visitor_id : undefined
+	return post<PriceRequestResponse>('/gls-sample-booking/price-request', {
+		request_type: d.request_type,
+		customer: d.customer,
+		negotiated_price: d.negotiated_price ?? null,
+		description: d.description,
+		items: d.items.map(toPayloadItem),
+		visitor_id,
+	})
+}
+
 let rzpScript: Promise<void> | null = null
 export function loadRazorpay() {
 	if (window.Razorpay) return Promise.resolve()

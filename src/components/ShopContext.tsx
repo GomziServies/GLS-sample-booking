@@ -26,6 +26,10 @@ interface Shop {
 	checkout: { open: boolean; step: number; nonce: number }
 	openCheckout: (step: number) => void
 	closeCheckout: () => void
+	priceRequest: { open: boolean; mode: 'product' | 'cart'; selection: Selection | null; nonce: number }
+	openProductPriceRequest: (sel: Selection) => void
+	openCartPriceRequest: () => void
+	closePriceRequest: () => void
 	termsOpen: boolean
 	setTermsOpen: (v: boolean) => void
 }
@@ -50,6 +54,12 @@ export function ShopProvider({ children }: { children: ReactNode }) {
 	const [comboOpen, setComboOpen] = useState(false)
 	const [customModalOpen, setCustomModalOpen] = useState(false)
 	const [checkout, setCheckout] = useState({ open: false, step: 0, nonce: 0 })
+	const [priceRequest, setPriceRequest] = useState<{ open: boolean; mode: 'product' | 'cart'; selection: Selection | null; nonce: number }>({
+		open: false,
+		mode: 'product',
+		selection: null,
+		nonce: 0,
+	})
 	const [termsOpen, setTermsOpen] = useState(false)
 	const [drawerOpen, setDrawerOpen] = useState(false)
 
@@ -102,10 +112,14 @@ export function ShopProvider({ children }: { children: ReactNode }) {
 			checkout,
 			openCheckout: (step) => setCheckout((c) => ({ open: true, step, nonce: c.nonce + 1 })),
 			closeCheckout: () => setCheckout((c) => ({ ...c, open: false })),
+			priceRequest,
+			openProductPriceRequest: (selection) => setPriceRequest((r) => ({ open: true, mode: 'product', selection, nonce: r.nonce + 1 })),
+			openCartPriceRequest: () => setPriceRequest((r) => ({ open: true, mode: 'cart', selection: null, nonce: r.nonce + 1 })),
+			closePriceRequest: () => setPriceRequest((r) => ({ ...r, open: false })),
 			termsOpen,
 			setTermsOpen,
 		}),
-		[box, addSel, drawerOpen, toast, toastMsg, toastShown, productId, comboOpen, customModalOpen, checkout, termsOpen]
+		[box, addSel, drawerOpen, toast, toastMsg, toastShown, productId, comboOpen, customModalOpen, checkout, priceRequest, termsOpen]
 	)
 	return <ShopCtx.Provider value={value}>{children}</ShopCtx.Provider>
 }
