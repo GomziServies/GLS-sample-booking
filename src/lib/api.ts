@@ -159,6 +159,7 @@ export const submitInquiry = async (kind: InquiryKind, d: { name: string; email:
 export interface PriceRequestResponse {
 	request_id: string
 	request_type: 'product' | 'cart'
+	email?: string
 	listed_total: number
 	negotiated_price: number | null
 	createdAt: string
@@ -166,13 +167,15 @@ export interface PriceRequestResponse {
 
 export async function submitSamplePriceRequest(d: {
 	request_type: 'product' | 'cart'
-	customer: { name: string; mobile: string }
+	customer: { name: string; mobile: string; email: string }
 	negotiated_price?: number | null
 	description: string
 	items: CartItem[]
+	item_negotiated_prices?: Array<number | null>
 }): Promise<PriceRequestResponse> {
 	const tracked = await withVisitorTracking({
 		name: d.customer.name,
+		email: d.customer.email,
 		mobile: d.customer.mobile,
 		message: d.description,
 	})
@@ -182,7 +185,10 @@ export async function submitSamplePriceRequest(d: {
 		customer: d.customer,
 		negotiated_price: d.negotiated_price ?? null,
 		description: d.description,
-		items: d.items.map(toPayloadItem),
+		items: d.items.map((item, idx) => ({
+			...toPayloadItem(item),
+			negotiated_price: d.item_negotiated_prices?.[idx] ?? null,
+		})),
 		visitor_id,
 	})
 }

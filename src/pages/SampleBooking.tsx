@@ -40,7 +40,16 @@ function useHash() {
 
 /* ============== categories ============== */
 function HomeView({ hash }: { hash: string }) {
-	const { openProduct, quickAdd, setCustomModalOpen } = useShop()
+	const {
+		openProduct,
+		quickAdd,
+		setCustomModalOpen,
+		priceSelectMode,
+		priceSelectIds,
+		togglePriceSelectId,
+		clearPriceSelect,
+		openSelectionPriceRequest,
+	} = useShop()
 	const [activeCat, setActiveCat] = useState(() => (catById(hash) ? hash : CATEGORIES[0].id))
 	const panel = useRef<HTMLDivElement>(null)
 	useEffect(() => {
@@ -49,7 +58,7 @@ function HomeView({ hash }: { hash: string }) {
 	const c = catById(activeCat)
 
 	return (
-		<section className='view'>
+		<section className='view' style={priceSelectMode ? { paddingBottom: 92 } : undefined}>
 			<div className='page-head'>
 				<h1 className='bar'>Sample booking</h1>
 				<p className='lede'>Choose a category, pick your product and flavour, and add it to your cart.</p>
@@ -60,6 +69,21 @@ function HomeView({ hash }: { hash: string }) {
 					<li>Bulk ready in 5–10 days</li>
 				</ul>
 			</div>
+
+			{priceSelectMode && (
+				<div className='ps-banner' role='region' aria-label='Price inquiry selection mode'>
+					<div className='ps-banner-text'>
+						<span className='ps-banner-dot' aria-hidden='true' />
+						<div>
+							<b>Price Inquiry Mode Active</b>
+							<span>Browse any category below, click a product image for nutrition facts, and tap “Select for Price”. You’ll choose flavours, quantities &amp; negotiated prices in the next step.</span>
+						</div>
+					</div>
+					<button type='button' className='btn btn-ghost ps-banner-exit' onClick={clearPriceSelect}>
+						Exit
+					</button>
+				</div>
+			)}
 			<div className='cat-row' id='categories' role='tablist' aria-label='Product categories'>
 				{CATEGORIES.map((cat) => {
 					const n = PRODUCTS.filter((p) => p.cat === cat.id).length
@@ -126,63 +150,114 @@ function HomeView({ hash }: { hash: string }) {
 				<h2>{c.name}</h2>
 				<p className='cat-line'>{c.line}</p>
 				<div className='grid'>
-					{PRODUCTS.filter((p) => p.cat === activeCat).map((p) => (
-						<article className='card' key={p.id}>
-							<button className={`card-media ${p.wide ? 'wide' : ''}`} type='button' aria-label={`Choose options for ${p.name}`} onClick={() => openProduct(p.id)}>
-								<img src={pimg(p)} alt={`${p.name} sample pack`} loading='lazy' onError={onImgError(p)} />
-							</button>
-							<div className='card-body'>
-								<h3>
-									{p.name}
-									{p.isNew && <span className='new-tag'>New</span>}
-								</h3>
-								<p>{p.desc}</p>
-								<dl className='spec'>
-									{p.card.map(([k, v]) => (
-										<div key={k}>
-											<dt>{k}</dt>
-											<dd>{v}</dd>
-										</div>
-									))}
-								</dl>
-								<div className='flv-line'>
-									{p.flavours.length > 1 ? (
-										<>
-											<b>{p.flavours.length} options</b>: {p.flavours.slice(0, 3).join(', ')}
-											{p.flavours.length > 3 ? '…' : ''}
-										</>
-									) : (
-										<b>{p.flavours[0]}</b>
-									)}
-									{p.variants && (
-										<>
-											{' '}
-											&nbsp;|&nbsp;{' '}
-											<b>
-												{p.variants.length} {p.variantLabel!.toLowerCase()}s
-											</b>
-										</>
-									)}
-								</div>
-								<div className='card-foot'>
-									<div className='price'>
-										{inr(p.price)}
-										<small>{p.pack}</small>
+					{PRODUCTS.filter((p) => p.cat === activeCat).map((p) => {
+						const isPicked = priceSelectMode && priceSelectIds.includes(p.id)
+						return (
+							<article className={`card${isPicked ? ' card-price-selected' : ''}`} key={p.id}>
+								<button className={`card-media ${p.wide ? 'wide' : ''}`} type='button' aria-label={`Choose options for ${p.name}`} onClick={() => openProduct(p.id)}>
+									<img src={pimg(p)} alt={`${p.name} sample pack`} loading='lazy' onError={onImgError(p)} />
+									{isPicked && <span className='ps-card-check'>✓ Selected</span>}
+								</button>
+								<div className='card-body'>
+									<h3>
+										{p.name}
+										{p.isNew && <span className='new-tag'>New</span>}
+									</h3>
+									<p>{p.desc}</p>
+									<dl className='spec'>
+										{p.card.map(([k, v]) => (
+											<div key={k}>
+												<dt>{k}</dt>
+												<dd>{v}</dd>
+											</div>
+										))}
+									</dl>
+									<div className='flv-line'>
+										{p.flavours.length > 1 ? (
+											<>
+												<b>{p.flavours.length} options</b>: {p.flavours.slice(0, 3).join(', ')}
+												{p.flavours.length > 3 ? '…' : ''}
+											</>
+										) : (
+											<b>{p.flavours[0]}</b>
+										)}
+										{p.variants && (
+											<>
+												{' '}
+												&nbsp;|&nbsp;{' '}
+												<b>
+													{p.variants.length} {p.variantLabel!.toLowerCase()}s
+												</b>
+											</>
+										)}
 									</div>
-									<button className='btn btn-primary add-btn' type='button' aria-label={`Add ${p.name} to cart`} onClick={() => quickAdd(p.id)}>
-										<svg viewBox='0 0 24 24' width='18' height='18' aria-hidden='true'>
-											<path d='M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' />
-											<circle cx='10' cy='20' r='1.5' fill='currentColor' />
-											<circle cx='17' cy='20' r='1.5' fill='currentColor' />
-										</svg>
-										Add to cart
-									</button>
+									<div className='card-foot'>
+										<div className='price'>
+											{inr(p.price)}
+											<small>{p.pack}</small>
+										</div>
+										{priceSelectMode ? (
+											<button
+												className={`btn ${isPicked ? 'btn-primary' : 'btn-request-price'} add-btn`}
+												type='button'
+												aria-pressed={isPicked}
+												onClick={() => togglePriceSelectId(p.id)}>
+												{isPicked ? '✓ Selected' : '+ Select for Price'}
+											</button>
+										) : (
+											<button className='btn btn-primary add-btn' type='button' aria-label={`Add ${p.name} to cart`} onClick={() => quickAdd(p.id)}>
+												<svg viewBox='0 0 24 24' width='18' height='18' aria-hidden='true'>
+													<path d='M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' />
+													<circle cx='10' cy='20' r='1.5' fill='currentColor' />
+													<circle cx='17' cy='20' r='1.5' fill='currentColor' />
+												</svg>
+												Add to cart
+											</button>
+										)}
+									</div>
 								</div>
-							</div>
-						</article>
-					))}
+							</article>
+						)
+					})}
 				</div>
 			</div>
+
+			{priceSelectMode && (
+				<div className='ps-float-bar' role='region' aria-label='Selected products for price inquiry'>
+					<div className='ps-float-info'>
+						<span className='ps-float-count'>{priceSelectIds.length}</span>
+						<div className='ps-float-text'>
+							<b>
+								{priceSelectIds.length === 0
+									? 'Tap products to add to your quote'
+									: `${priceSelectIds.length} product${priceSelectIds.length > 1 ? 's' : ''} selected`}
+							</b>
+							{priceSelectIds.length > 0 && (
+								<span>
+									{priceSelectIds
+										.slice(0, 3)
+										.map((id) => byId(id)?.name)
+										.filter(Boolean)
+										.join(', ')}
+									{priceSelectIds.length > 3 ? ` +${priceSelectIds.length - 3} more` : ''}
+								</span>
+							)}
+						</div>
+					</div>
+					<div className='ps-float-actions'>
+						<button type='button' className='btn btn-ghost' onClick={clearPriceSelect}>
+							Cancel
+						</button>
+						<button
+							type='button'
+							className='btn btn-primary'
+							disabled={priceSelectIds.length === 0}
+							onClick={openSelectionPriceRequest}>
+							Set Flavours &amp; Request Price ›
+						</button>
+					</div>
+				</div>
+			)}
 			<p className='disclaimer'>
 				Samples are for tasting and experiencing our standard formulas. Nutrition values shown are approximate and indicative only. Your own product is lab-tested on production, and you’re welcome to get it independently tested before launch.
 			</p>

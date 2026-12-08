@@ -11,15 +11,49 @@ export function goHome(e: MouseEvent) {
 }
 
 export function Header() {
-	const { box, openDrawer, setComboOpen } = useShop()
+	const { box, openDrawer, setComboOpen, priceSelectMode, setPriceSelectMode, priceSelectIds } = useShop()
 	const sub = subtotalOf(box)
+
+	const handleHeaderRequestPricing = () => {
+		if (location.hash && !['#', ''].includes(location.hash)) {
+			// If on #invoice / #pricing / #consult, return to home catalog first
+			if (['#pricing', '#consult', '#invoice'].includes(location.hash)) {
+				location.hash = ''
+			}
+		}
+		if (priceSelectMode) {
+			setPriceSelectMode(false)
+			return
+		}
+		setPriceSelectMode(true)
+		setTimeout(() => {
+			document.getElementById('categories')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+		}, 60)
+	}
+
 	return (
 		<header className='top'>
 			<div className='wrap'>
 				<a href='#' className='logo' aria-label='Gomzi Life Science LLP, all categories' onClick={goHome}>
 					<img src={IMG.logo} alt='Gomzi Life Science LLP' />
 				</a>
-				<div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginLeft: 'auto' }}>
+				<div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginLeft: 'auto', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+					<button
+						type='button'
+						className={`btn ${priceSelectMode ? 'btn-primary' : 'btn-request-price'} hdr-req-btn`}
+						onClick={handleHeaderRequestPricing}
+						style={{ fontSize: '13px', padding: '7px 12px', borderRadius: '8px', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+						<svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2.1' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
+							<path d='M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z' />
+							<line x1='7' y1='7' x2='7.01' y2='7' />
+						</svg>
+						<span className='hdr-req-desktop'>
+							{priceSelectMode ? `Selecting (${priceSelectIds.length})` : 'Request for Pricing'}
+						</span>
+						<span className='hdr-req-mobile'>
+							{priceSelectMode ? `Done (${priceSelectIds.length})` : 'Pricing'}
+						</span>
+					</button>
 					<a href='#invoice' className='btn btn-ghost' style={{ fontSize: '13px', padding: '6px 12px', border: '1px solid #e2e8f0', borderRadius: '8px', color: '#334155', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
 						<svg viewBox='0 0 24 24' width='16' height='16' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round'>
 							<path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'></path>

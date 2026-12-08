@@ -26,9 +26,15 @@ interface Shop {
 	checkout: { open: boolean; step: number; nonce: number }
 	openCheckout: (step: number) => void
 	closeCheckout: () => void
-	priceRequest: { open: boolean; mode: 'product' | 'cart'; selection: Selection | null; nonce: number }
+	priceSelectMode: boolean
+	setPriceSelectMode: (v: boolean) => void
+	priceSelectIds: string[]
+	togglePriceSelectId: (pid: string) => void
+	clearPriceSelect: () => void
+	priceRequest: { open: boolean; mode: 'product' | 'cart' | 'selection'; selection: Selection | null; selectionItems: Selection[]; nonce: number }
 	openProductPriceRequest: (sel: Selection) => void
 	openCartPriceRequest: () => void
+	openSelectionPriceRequest: () => void
 	closePriceRequest: () => void
 	termsOpen: boolean
 	setTermsOpen: (v: boolean) => void
@@ -54,10 +60,19 @@ export function ShopProvider({ children }: { children: ReactNode }) {
 	const [comboOpen, setComboOpen] = useState(false)
 	const [customModalOpen, setCustomModalOpen] = useState(false)
 	const [checkout, setCheckout] = useState({ open: false, step: 0, nonce: 0 })
-	const [priceRequest, setPriceRequest] = useState<{ open: boolean; mode: 'product' | 'cart'; selection: Selection | null; nonce: number }>({
+	const [priceSelectMode, setPriceSelectMode] = useState(false)
+	const [priceSelectIds, setPriceSelectIds] = useState<string[]>([])
+	const [priceRequest, setPriceRequest] = useState<{
+		open: boolean
+		mode: 'product' | 'cart' | 'selection'
+		selection: Selection | null
+		selectionItems: Selection[]
+		nonce: number
+	}>({
 		open: false,
 		mode: 'product',
 		selection: null,
+		selectionItems: [],
 		nonce: 0,
 	})
 	const [termsOpen, setTermsOpen] = useState(false)
@@ -112,14 +127,33 @@ export function ShopProvider({ children }: { children: ReactNode }) {
 			checkout,
 			openCheckout: (step) => setCheckout((c) => ({ open: true, step, nonce: c.nonce + 1 })),
 			closeCheckout: () => setCheckout((c) => ({ ...c, open: false })),
+			priceSelectMode,
+			setPriceSelectMode,
+			priceSelectIds,
+			togglePriceSelectId: (pid) =>
+				setPriceSelectIds((prev) => (prev.includes(pid) ? prev.filter((id) => id !== pid) : [...prev, pid])),
+			clearPriceSelect: () => {
+				setPriceSelectIds([])
+				setPriceSelectMode(false)
+			},
 			priceRequest,
-			openProductPriceRequest: (selection) => setPriceRequest((r) => ({ open: true, mode: 'product', selection, nonce: r.nonce + 1 })),
-			openCartPriceRequest: () => setPriceRequest((r) => ({ open: true, mode: 'cart', selection: null, nonce: r.nonce + 1 })),
+			openProductPriceRequest: (selection) =>
+				setPriceRequest((r) => ({ open: true, mode: 'product', selection, selectionItems: [], nonce: r.nonce + 1 })),
+			openCartPriceRequest: () =>
+				setPriceRequest((r) => ({ open: true, mode: 'cart', selection: null, selectionItems: [], nonce: r.nonce + 1 })),
+			openSelectionPriceRequest: () =>
+				setPriceRequest((r) => ({
+					open: true,
+					mode: 'selection',
+					selection: null,
+					selectionItems: priceSelectIds.map((id) => defaultSel(id)),
+					nonce: r.nonce + 1,
+				})),
 			closePriceRequest: () => setPriceRequest((r) => ({ ...r, open: false })),
 			termsOpen,
 			setTermsOpen,
 		}),
-		[box, addSel, drawerOpen, toast, toastMsg, toastShown, productId, comboOpen, customModalOpen, checkout, priceRequest, termsOpen]
+		[box, addSel, drawerOpen, toast, toastMsg, toastShown, productId, comboOpen, customModalOpen, checkout, priceSelectMode, priceSelectIds, priceRequest, termsOpen]
 	)
 	return <ShopCtx.Provider value={value}>{children}</ShopCtx.Provider>
 }

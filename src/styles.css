@@ -762,8 +762,17 @@ dialog.custom-modal::backdrop { background: rgba(10, 20, 10, 0.65); backdrop-fil
   border-color: var(--amber);
 }
 dialog.pr-dialog {
-  width: min(680px, calc(100vw - 24px));
-  border-radius: 20px;
+  width: min(860px, calc(100vw - 24px));
+  border-radius: 22px;
+}
+dialog.pr-dialog .dlg-head {
+  padding: 20px 26px;
+}
+dialog.pr-dialog .dlg-body {
+  padding: 24px 26px;
+}
+dialog.pr-dialog .dlg-foot {
+  padding: 18px 26px;
 }
 .pr-head-title {
   display: flex;
@@ -786,17 +795,47 @@ dialog.pr-dialog {
 }
 .pr-product-card {
   display: grid;
-  grid-template-columns: 76px 1fr auto;
-  gap: 14px;
+  grid-template-columns: 82px 1fr auto;
+  gap: 18px;
   align-items: center;
   background: var(--surface-2);
   border: 1.5px solid var(--line);
-  border-radius: 14px;
-  padding: 14px;
+  border-radius: 16px;
+  padding: 18px;
+}
+.pr-price-negotiate-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pr-neg-inline-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.pr-neg-inline-label {
+  font-family: var(--display);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--forest);
+}
+.pr-neg-inline-input {
+  width: 148px;
+}
+.pr-neg-inline-input span {
+  padding: 0 10px;
+  font-size: 14px;
+}
+.pr-neg-inline-input input {
+  padding: 9px 10px;
+  font-size: 15px;
+  font-weight: 700;
 }
 .pr-product-thumb {
-  width: 76px;
-  height: 76px;
+  width: 82px;
+  height: 82px;
   border-radius: 12px;
   background: #fff;
   border: 1px solid var(--line);
@@ -805,7 +844,7 @@ dialog.pr-dialog {
   padding: 6px;
 }
 .pr-product-thumb img {
-  max-height: 62px;
+  max-height: 68px;
   max-width: 100%;
   object-fit: contain;
 }
@@ -820,7 +859,7 @@ dialog.pr-dialog {
   margin-bottom: 2px;
 }
 .pr-product-info h4 {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 800;
 }
 .pr-option-pills {
@@ -844,7 +883,7 @@ dialog.pr-dialog {
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 10px 14px;
-  min-width: 120px;
+  min-width: 112px;
 }
 .pr-listed-box small {
   display: block;
@@ -870,21 +909,26 @@ dialog.pr-dialog {
 .pr-cart-panel {
   background: var(--surface-2);
   border: 1.5px solid var(--line);
-  border-radius: 14px;
+  border-radius: 16px;
   overflow: hidden;
 }
 .pr-cart-panel-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 12px 14px;
+  gap: 16px;
+  padding: 15px 18px;
   border-bottom: 1px solid var(--line);
-  font-size: 14px;
+  font-size: 15px;
 }
 .pr-cart-panel-head span {
   color: var(--ink-soft);
-  font-size: 13px;
+  font-size: 13.5px;
+}
+.pr-cart-totals-strip {
+  display: flex;
+  align-items: center;
+  gap: 18px;
 }
 .pr-listed-total {
   text-align: right;
@@ -898,35 +942,72 @@ dialog.pr-dialog {
 }
 .pr-listed-total strong {
   font-family: var(--display);
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 800;
   color: var(--forest);
 }
+.pr-target-total {
+  padding-left: 16px;
+  border-left: 1px solid var(--line);
+}
+.pr-target-total strong {
+  color: #15803d;
+}
+.pr-mini-diff {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  vertical-align: middle;
+}
+.pr-mini-diff.lower {
+  background: #dcfce7;
+  color: #15803d;
+}
+.pr-mini-diff.higher {
+  background: #fef3c7;
+  color: #92400e;
+}
+.pr-cart-list-head {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 18px;
+  background: #f8fbf4;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--display);
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-soft);
+}
 .pr-cart-list {
-  max-height: 210px;
+  max-height: 300px;
   overflow-y: auto;
   background: var(--surface);
-  padding: 0 14px;
+  padding: 0 18px;
 }
 .pr-cart-item {
   display: grid;
-  grid-template-columns: 44px 1fr auto;
-  gap: 10px;
+  grid-template-columns: 54px 1fr auto;
+  gap: 14px;
   align-items: center;
-  padding: 10px 0;
+  padding: 14px 0;
   border-bottom: 1px solid var(--line);
 }
 .pr-cart-item:last-child {
   border-bottom: 0;
 }
 .pr-cart-item img {
-  width: 44px;
-  height: 44px;
+  width: 54px;
+  height: 54px;
   object-fit: contain;
   background: #fff;
   border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 3px;
+  border-radius: 10px;
+  padding: 4px;
 }
 .pr-cart-item-meta {
   min-width: 0;
@@ -939,22 +1020,50 @@ dialog.pr-dialog {
 }
 .pr-cart-item-title b {
   font-family: var(--display);
-  font-size: 13.5px;
+  font-size: 14.5px;
   font-weight: 700;
 }
 .pr-cart-item-meta p {
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--ink-soft);
-  margin-top: 2px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  margin-top: 3px;
+}
+.pr-cart-item-pricing {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 .pr-cart-item-price {
+  text-align: right;
+  min-width: 64px;
+}
+.pr-cart-item-price small {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.pr-cart-item-price span {
   font-family: var(--display);
   font-weight: 800;
-  font-size: 14px;
+  font-size: 15px;
   white-space: nowrap;
+}
+.pr-row-neg-input {
+  width: 128px;
+}
+.pr-row-neg-input span {
+  padding: 0 9px;
+  font-size: 13px;
+}
+.pr-row-neg-input input {
+  padding: 7px 9px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.pr-fields-spacious {
+  gap: 16px;
 }
 .pr-mini-tag {
   font-size: 10px;
@@ -969,42 +1078,15 @@ dialog.pr-dialog {
   color: #92400e;
 }
 .pr-cart-keep-note {
-  padding: 8px 14px;
-  font-size: 12px;
+  padding: 10px 18px;
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--forest);
   border-top: 1px solid var(--line);
 }
-.pr-price-input-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.pr-diff-pill {
-  font-family: var(--display);
-  font-size: 12px;
-  font-weight: 700;
-  padding: 7px 12px;
-  border-radius: 999px;
-  background: var(--surface-2);
-  color: var(--ink);
-  border: 1px solid var(--line);
-  white-space: nowrap;
-}
-.pr-diff-pill.lower {
-  background: #dcfce7;
-  color: #15803d;
-  border-color: #bbf7d0;
-}
-.pr-diff-pill.higher {
-  background: #fef3c7;
-  color: #92400e;
-  border-color: #fde68a;
-}
 .pr-done-summary {
   margin: 14px auto 0;
-  max-width: 420px;
+  max-width: 440px;
   background: var(--surface-2);
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -1022,7 +1104,16 @@ dialog.pr-dialog {
 .pr-done-summary span {
   color: var(--ink-soft);
 }
-@media (max-width: 560px) {
+@media (max-width: 640px) {
+  dialog.pr-dialog {
+    width: calc(100vw - 20px);
+    max-width: calc(100vw - 20px);
+  }
+  dialog.pr-dialog .dlg-head,
+  dialog.pr-dialog .dlg-body,
+  dialog.pr-dialog .dlg-foot {
+    padding: 14px 16px;
+  }
   .pr-product-card {
     grid-template-columns: 60px 1fr;
   }
@@ -1030,12 +1121,304 @@ dialog.pr-dialog {
     width: 60px;
     height: 60px;
   }
-  .pr-listed-box {
+  .pr-price-negotiate-group {
     grid-column: 1 / -1;
-    display: flex;
-    align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .pr-listed-box {
     text-align: left;
   }
+  .pr-cart-panel-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .pr-cart-item {
+    grid-template-columns: 46px 1fr;
+  }
+  .pr-cart-item img {
+    width: 46px;
+    height: 46px;
+  }
+  .pr-cart-item-pricing {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+    padding-top: 4px;
+  }
+  .pr-cart-item-price {
+    text-align: left;
+  }
+  .pr-row-neg-input {
+    width: 145px;
+  }
+}
+
+/* Compact CRM tracking notice & footer inside PriceRequestModal */
+dialog.pr-dialog .dlg-foot {
+  padding: 10px 24px;
+  gap: 8px;
+}
+dialog.pr-dialog .dlg-foot .btn {
+  padding: 9px 16px;
+  font-size: 13.5px;
+}
+dialog.pr-dialog .dlg-foot [data-fg-tracking-notice] {
+  flex: 1 1 100%;
+  order: -1;
+  margin: 0 0 2px !important;
+  font-size: 10px !important;
+  line-height: 1.25 !important;
+  color: var(--ink-soft) !important;
+  background: transparent !important;
+  padding: 0 !important;
+  opacity: 0.85;
+}
+.req-star {
+  color: var(--danger);
+  font-weight: 800;
+  margin-left: 2px;
+}
+
+/* Custom Theme Dropdown for Variant / Flavour inside PriceRequestModal */
+.pr-theme-select {
+  position: relative;
+  display: inline-block;
+}
+.pr-theme-select-btn {
+  font-family: var(--display);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--surface-2);
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+}
+.pr-theme-select-btn:hover {
+  border-color: var(--lime);
+}
+.pr-theme-select-btn.open {
+  border-color: var(--lime-deep);
+  background: #fff;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--lime) 28%, transparent);
+}
+.pr-theme-select-btn svg {
+  color: var(--forest);
+  flex-shrink: 0;
+}
+.pr-theme-select-menu {
+  position: fixed;
+  z-index: 9999;
+  background: #ffffff;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  padding: 5px;
+  max-height: 220px;
+  overflow-y: auto;
+  box-shadow: 0 14px 32px -8px rgba(47, 107, 18, 0.28), 0 4px 12px rgba(0, 0, 0, 0.08);
+  display: grid;
+  gap: 2px;
+}
+.pr-theme-select-opt {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-family: var(--body);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background .12s ease, color .12s ease;
+}
+.pr-theme-select-opt:hover {
+  background: var(--surface-2);
+  color: var(--forest);
+}
+.pr-theme-select-opt.active {
+  background: var(--lime-deep);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+/* Header Request Pricing button responsive text */
+.hdr-req-desktop { display: inline; }
+.hdr-req-mobile { display: none; }
+@media (max-width: 640px) {
+  .hdr-req-desktop { display: none; }
+  .hdr-req-mobile { display: inline; }
+}
+
+/* Option 1: Home Page Price Selection Mode */
+.ps-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  background: linear-gradient(135deg, #f7fbe9 0%, #eef5dc 100%);
+  border: 1.5px solid var(--lime);
+  border-radius: 14px;
+  padding: 12px 16px;
+  margin-bottom: 18px;
+}
+.ps-banner-text {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+.ps-banner-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--lime-deep);
+  margin-top: 5px;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 4px rgba(94, 154, 31, 0.2);
+}
+.ps-banner-text b {
+  display: block;
+  font-family: var(--display);
+  font-size: 14px;
+  color: var(--forest);
+}
+.ps-banner-text span {
+  display: block;
+  font-size: 13px;
+  color: var(--ink-soft);
+  margin-top: 2px;
+}
+.ps-banner-exit {
+  padding: 7px 14px;
+  font-size: 13px;
+  flex-shrink: 0;
+  background: #fff;
+}
+.card-price-selected {
+  border-color: var(--lime-deep) !important;
+  box-shadow: 0 0 0 2px rgba(94, 154, 31, 0.25), var(--shadow);
+}
+.ps-card-check {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: var(--lime-deep);
+  color: #fff;
+  font-family: var(--display);
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(47, 107, 18, 0.3);
+}
+.ps-float-bar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  width: min(820px, calc(100vw - 24px));
+  background: #182311;
+  color: #fff;
+  border-radius: 16px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  z-index: 80;
+}
+.ps-float-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.ps-float-count {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--lime);
+  color: #14200b;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 16px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.ps-float-text {
+  min-width: 0;
+}
+.ps-float-text b {
+  display: block;
+  font-family: var(--display);
+  font-size: 14px;
+  color: #fff;
+}
+.ps-float-text span {
+  display: block;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.78);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ps-float-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.ps-float-actions .btn-ghost {
+  color: #fff;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.35);
+  padding: 10px 14px;
+  font-size: 13px;
+}
+.ps-float-actions .btn-primary {
+  padding: 10px 16px;
+  font-size: 13.5px;
+}
+@media (max-width: 640px) {
+  .ps-float-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 12px;
+  }
+  .ps-float-actions {
+    justify-content: space-between;
+  }
+  .ps-float-actions .btn-primary {
+    flex: 1;
+  }
+}
+
+/* Selection mode controls inside PriceRequestModal */
+.pr-sel-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.pr-sel-controls select {
+  width: auto;
+  max-width: 175px;
+  padding: 6px 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  border-radius: 8px;
 }
 
