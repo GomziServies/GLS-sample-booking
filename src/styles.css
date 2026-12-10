@@ -1030,19 +1030,22 @@ dialog.pr-dialog .dlg-foot {
 }
 .pr-cart-item-pricing {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   gap: 12px;
 }
 .pr-cart-item-price {
   text-align: right;
-  min-width: 64px;
+  min-width: 78px;
+  padding-bottom: 6px;
 }
 .pr-cart-item-price small {
   display: block;
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 700;
   text-transform: uppercase;
+  letter-spacing: 0.03em;
   color: var(--ink-soft);
+  margin-bottom: 3px;
 }
 .pr-cart-item-price span {
   font-family: var(--display);
@@ -1050,8 +1053,22 @@ dialog.pr-dialog .dlg-foot {
   font-size: 15px;
   white-space: nowrap;
 }
+.pr-row-field-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.pr-row-field-label {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
 .pr-row-neg-input {
-  width: 128px;
+  width: 158px;
 }
 .pr-row-neg-input span {
   padding: 0 9px;

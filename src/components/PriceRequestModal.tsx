@@ -389,7 +389,7 @@ export default function PriceRequestModal() {
 								<b>{email.trim()}</b>
 							</div>
 							<div>
-								<span>Website Listed Price</span>
+								<span>Sample Price</span>
 								<b>{inr(done.listed_total)}</b>
 							</div>
 							{done.negotiated_price !== null && done.negotiated_price !== undefined && (
@@ -427,14 +427,14 @@ export default function PriceRequestModal() {
 								</div>
 								<div className='pr-price-negotiate-group'>
 									<div className='pr-listed-box'>
-										<small>Website Price</small>
+										<small>Sample Price</small>
 										<strong>{inr(listedTotal)}</strong>
 										{selection.qty > 1 && <span>{inr(singleProduct.price)} / pack</span>}
 									</div>
 									<div className='pr-neg-inline-wrap'>
-										<span className='pr-neg-inline-label'>Size</span>
+										<span className='pr-neg-inline-label'>Select Size</span>
 										<ThemeSelect
-											label='Select pack size'
+											label='Select size'
 											value={itemSizes[0] || ''}
 											options={PACK_SIZES}
 											placeholder='Select size'
@@ -445,7 +445,7 @@ export default function PriceRequestModal() {
 									</div>
 									<div className='pr-neg-inline-wrap'>
 										<label className='pr-neg-inline-label' htmlFor='pr-single-neg'>
-											Your Price
+											Target Price According to Size
 										</label>
 										<div className='mobile-in pr-neg-inline-input'>
 											<span>₹</span>
@@ -454,7 +454,7 @@ export default function PriceRequestModal() {
 												type='number'
 												min={0}
 												step='1'
-												placeholder='Your price'
+												placeholder='Target price'
 												value={itemNegotiated[0] || ''}
 												onChange={(e) => setRowNegotiated(0, e.target.value)}
 												className={bad.neg_0 ? 'invalid' : undefined}
@@ -477,7 +477,7 @@ export default function PriceRequestModal() {
 									</div>
 									<div className='pr-cart-totals-strip'>
 										<div className='pr-listed-total'>
-											<small>Website Total</small>
+											<small>Sample Total</small>
 											<strong>{inr(listedTotal)}</strong>
 										</div>
 										{hasAnyNegotiated && negotiatedTotal !== null && (
@@ -492,11 +492,6 @@ export default function PriceRequestModal() {
 											</div>
 										)}
 									</div>
-								</div>
-
-								<div className='pr-cart-list-head'>
-									<span>Choose Flavour &amp; Quantity</span>
-									<span>Listed • Size • Your Price</span>
 								</div>
 
 								{selList.length === 0 ? (
@@ -552,30 +547,36 @@ export default function PriceRequestModal() {
 													</div>
 													<div className='pr-cart-item-pricing'>
 														<div className='pr-cart-item-price'>
-															<small>Listed</small>
+															<small>Sample Price</small>
 															<span>{inr(rowPrice)}</span>
 														</div>
-														<ThemeSelect
-															label={`Size for ${p.name}`}
-															value={itemSizes[idx] || ''}
-															options={PACK_SIZES}
-															placeholder='Select size'
-															allowClear
-															className='pr-size-select'
-															onChange={(v) => setRowSize(idx, v)}
-														/>
-														<div className='mobile-in pr-row-neg-input'>
-															<span>₹</span>
-															<input
-																type='number'
-																min={0}
-																step='1'
-																aria-label={`Negotiated price for ${p.name}`}
-																placeholder='Your price'
-																value={itemNegotiated[idx] || ''}
-																onChange={(e) => setRowNegotiated(idx, e.target.value)}
-																className={bad[`neg_${idx}`] ? 'invalid' : undefined}
+														<div className='pr-row-field-col'>
+															<small className='pr-row-field-label'>Select Size</small>
+															<ThemeSelect
+																label={`Select size for ${p.name}`}
+																value={itemSizes[idx] || ''}
+																options={PACK_SIZES}
+																placeholder='Select size'
+																allowClear
+																className='pr-size-select'
+																onChange={(v) => setRowSize(idx, v)}
 															/>
+														</div>
+														<div className='pr-row-field-col'>
+															<small className='pr-row-field-label'>Target Price According to Size</small>
+															<div className='mobile-in pr-row-neg-input'>
+																<span>₹</span>
+																<input
+																	type='number'
+																	min={0}
+																	step='1'
+																	aria-label={`Target price according to size for ${p.name}`}
+																	placeholder='Target price'
+																	value={itemNegotiated[idx] || ''}
+																	onChange={(e) => setRowNegotiated(idx, e.target.value)}
+																	className={bad[`neg_${idx}`] ? 'invalid' : undefined}
+																/>
+															</div>
 														</div>
 														<button
 															type='button'
@@ -606,7 +607,7 @@ export default function PriceRequestModal() {
 									</div>
 									<div className='pr-cart-totals-strip'>
 										<div className='pr-listed-total'>
-											<small>Website Total</small>
+											<small>Sample Total</small>
 											<strong>{inr(listedTotal)}</strong>
 										</div>
 										{hasAnyNegotiated && negotiatedTotal !== null && (
@@ -621,11 +622,6 @@ export default function PriceRequestModal() {
 											</div>
 										)}
 									</div>
-								</div>
-
-								<div className='pr-cart-list-head'>
-									<span>Product</span>
-									<span>Listed • Size • Your Price</span>
 								</div>
 
 								<div className='pr-cart-list'>
@@ -652,31 +648,37 @@ export default function PriceRequestModal() {
 													<p>{itemSub(item)}</p>
 												</div>
 												<div className='pr-cart-item-pricing'>
-													<div className='pr-cart-item-price' title='Website listed price'>
-														<small>Listed</small>
+													<div className='pr-cart-item-price' title='Sample price'>
+														<small>Sample Price</small>
 														<span>{inr(rowPrice)}</span>
 													</div>
-													<ThemeSelect
-														label={`Size for ${itemName(item)}`}
-														value={itemSizes[idx] || ''}
-														options={PACK_SIZES}
-														placeholder='Select size'
-														allowClear
-														className='pr-size-select'
-														onChange={(v) => setRowSize(idx, v)}
-													/>
-													<div className='mobile-in pr-row-neg-input'>
-														<span>₹</span>
-														<input
-															type='number'
-															min={0}
-															step='1'
-															aria-label={`Negotiated price for ${itemName(item)}`}
-															placeholder='Your price'
-															value={itemNegotiated[idx] || ''}
-															onChange={(e) => setRowNegotiated(idx, e.target.value)}
-															className={bad[`neg_${idx}`] ? 'invalid' : undefined}
+													<div className='pr-row-field-col'>
+														<small className='pr-row-field-label'>Select Size</small>
+														<ThemeSelect
+															label={`Select size for ${itemName(item)}`}
+															value={itemSizes[idx] || ''}
+															options={PACK_SIZES}
+															placeholder='Select size'
+															allowClear
+															className='pr-size-select'
+															onChange={(v) => setRowSize(idx, v)}
 														/>
+													</div>
+													<div className='pr-row-field-col'>
+														<small className='pr-row-field-label'>Target Price According to Size</small>
+														<div className='mobile-in pr-row-neg-input'>
+															<span>₹</span>
+															<input
+																type='number'
+																min={0}
+																step='1'
+																aria-label={`Target price according to size for ${itemName(item)}`}
+																placeholder='Target price'
+																value={itemNegotiated[idx] || ''}
+																onChange={(e) => setRowNegotiated(idx, e.target.value)}
+																className={bad[`neg_${idx}`] ? 'invalid' : undefined}
+															/>
+														</div>
 													</div>
 												</div>
 											</div>
