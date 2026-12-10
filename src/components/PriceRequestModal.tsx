@@ -24,16 +24,24 @@ import {
 import Dialog, { CloseX, Tick } from './Dialog'
 import { useShop } from './ShopContext'
 
-/* Theme-matched custom dropdown for Variant / Flavour inside the modal (stays in <dialog> top-layer) */
+const PACK_SIZES = ['100g', '250g', '500g', '1kg', '1.5kg', '2kg', '2.5kg', '3kg', '3.5kg', '4kg'] as const
+
+/* Theme-matched custom dropdown for Variant / Flavour / Size inside the modal (stays in <dialog> top-layer) */
 function ThemeSelect({
 	label,
 	value,
 	options,
+	placeholder,
+	allowClear,
+	className,
 	onChange,
 }: {
 	label: string
 	value: string
-	options: string[]
+	options: readonly string[]
+	placeholder?: string
+	allowClear?: boolean
+	className?: string
 	onChange: (val: string) => void
 }) {
 	const [open, setOpen] = useState(false)
@@ -60,29 +68,31 @@ function ThemeSelect({
 	const toggle = () => {
 		if (!open && btnRef.current) {
 			const rect = btnRef.current.getBoundingClientRect()
-			const menuEstHeight = Math.min(220, options.length * 36 + 12)
+			const menuEstHeight = Math.min(230, (options.length + (allowClear && value ? 1 : 0)) * 36 + 12)
 			const spaceBelow = window.innerHeight - rect.bottom
 			const openUp = spaceBelow < menuEstHeight + 12 && rect.top > spaceBelow
 			setCoords({
 				top: openUp ? Math.max(8, rect.top - menuEstHeight - 4) : rect.bottom + 4,
-				left: Math.max(8, Math.min(rect.left, window.innerWidth - Math.max(rect.width, 175) - 12)),
-				minWidth: Math.max(rect.width, 160),
+				left: Math.max(8, Math.min(rect.left, window.innerWidth - Math.max(rect.width, 165) - 12)),
+				minWidth: Math.max(rect.width, 145),
 			})
 		}
 		setOpen((v) => !v)
 	}
 
+	const isPlaceholder = !value && Boolean(placeholder)
+
 	return (
-		<div className='pr-theme-select' ref={wrapRef}>
+		<div className={`pr-theme-select${className ? ` ${className}` : ''}`} ref={wrapRef}>
 			<button
 				ref={btnRef}
 				type='button'
-				className={`pr-theme-select-btn${open ? ' open' : ''}`}
+				className={`pr-theme-select-btn${open ? ' open' : ''}${isPlaceholder ? ' is-placeholder' : ''}`}
 				aria-haspopup='listbox'
 				aria-expanded={open}
 				aria-label={label}
 				onClick={toggle}>
-				<span>{value}</span>
+				<span>{value || placeholder || ''}</span>
 				<svg
 					width='13'
 					height='13'
@@ -104,6 +114,19 @@ function ThemeSelect({
 					role='listbox'
 					aria-label={label}
 					style={{ top: coords.top, left: coords.left, minWidth: coords.minWidth }}>
+					{allowClear && value && (
+						<button
+							type='button'
+							role='option'
+							aria-selected={false}
+							className='pr-theme-select-opt pr-theme-select-clear'
+							onClick={() => {
+								onChange('')
+								setOpen(false)
+							}}>
+							<span>{placeholder || 'Select size'}</span>
+						</button>
+					)}
 					{options.map((opt) => {
 						const active = opt === value
 						return (
@@ -150,6 +173,7 @@ export default function PriceRequestModal() {
 	const [email, setEmail] = useState('')
 	const [selList, setSelList] = useState<Selection[]>([])
 	const [itemNegotiated, setItemNegotiated] = useState<Record<number, string>>({})
+	const [itemSizes, setItemSizes] = useState<Record<number, string>>({})
 	const [description, setDescription] = useState('')
 	const [bad, setBad] = useState<Record<string, boolean>>({})
 	const [err, setErr] = useState('')
@@ -163,6 +187,7 @@ export default function PriceRequestModal() {
 		setEmail('')
 		setSelList(mode === 'selection' ? selectionItems : [])
 		setItemNegotiated({})
+		setItemSizes({})
 		setDescription('')
 		setBad({})
 		setErr('')
@@ -188,6 +213,11 @@ export default function PriceRequestModal() {
 		return Number.isFinite(n) && n >= 0 ? n : null
 	})
 
+	const itemSizeValues: Array<string | null> = targetItems.map((_, idx) => {
+		const raw = (itemSizes[idx] || '').trim()
+		return raw !== '' ? raw : null
+	})
+
 	const hasAnyNegotiated = itemNegotiatedNumbers.some((v) => v !== null)
 	const negotiatedTotal = hasAnyNegotiated
 		? targetItems.reduce((sum, item, idx) => sum + (itemNegotiatedNumbers[idx] ?? itemPrice(item)), 0)
@@ -200,6 +230,10 @@ export default function PriceRequestModal() {
 		setItemNegotiated((prev) => ({ ...prev, [idx]: val }))
 	}
 
+	const setRowSize = (idx: number, val: string) => {
+		setItemSizes((prev) => ({ ...prev, [idx]: val }))
+	}
+
 	const updateSelRow = (idx: number, patch: Partial<Selection>) => {
 		setSelList((prev) => prev.map((row, k) => (k === idx ? { ...row, ...patch } : row)))
 	}
@@ -207,7 +241,7 @@ export default function PriceRequestModal() {
 	const removeSelRow = (idx: number) => {
 		const removed = selList[idx]
 		setSelList((prev) => prev.filter((_, k) => k !== idx))
-		setItemNegotiated((prev) => {
+		const shiftRecord = (prev: Record<number, string>) => {
 			const next: Record<number, string> = {}
 			Object.entries(prev).forEach(([kStr, v]) => {
 				const k = Number(kStr)
@@ -215,7 +249,9 @@ export default function PriceRequestModal() {
 				else if (k > idx) next[k - 1] = v
 			})
 			return next
-		})
+		}
+		setItemNegotiated(shiftRecord)
+		setItemSizes(shiftRecord)
 		if (removed) togglePriceSelectId(removed.pid)
 	}
 
@@ -283,6 +319,7 @@ export default function PriceRequestModal() {
 				description: cleanDesc,
 				items: targetItems,
 				item_negotiated_prices: itemNegotiatedNumbers,
+				item_sizes: itemSizeValues,
 			})
 			setDone(res)
 			if (mode === 'selection') clearPriceSelect()
@@ -395,8 +432,20 @@ export default function PriceRequestModal() {
 										{selection.qty > 1 && <span>{inr(singleProduct.price)} / pack</span>}
 									</div>
 									<div className='pr-neg-inline-wrap'>
+										<span className='pr-neg-inline-label'>Size</span>
+										<ThemeSelect
+											label='Select pack size'
+											value={itemSizes[0] || ''}
+											options={PACK_SIZES}
+											placeholder='Select size'
+											allowClear
+											className='pr-size-select'
+											onChange={(v) => setRowSize(0, v)}
+										/>
+									</div>
+									<div className='pr-neg-inline-wrap'>
 										<label className='pr-neg-inline-label' htmlFor='pr-single-neg'>
-											Your Negotiated Price
+											Your Price
 										</label>
 										<div className='mobile-in pr-neg-inline-input'>
 											<span>₹</span>
@@ -405,7 +454,7 @@ export default function PriceRequestModal() {
 												type='number'
 												min={0}
 												step='1'
-												placeholder='Optional'
+												placeholder='Your price'
 												value={itemNegotiated[0] || ''}
 												onChange={(e) => setRowNegotiated(0, e.target.value)}
 												className={bad.neg_0 ? 'invalid' : undefined}
@@ -447,7 +496,7 @@ export default function PriceRequestModal() {
 
 								<div className='pr-cart-list-head'>
 									<span>Choose Flavour &amp; Quantity</span>
-									<span>Listed vs. Your Negotiated Price</span>
+									<span>Listed • Size • Your Price</span>
 								</div>
 
 								{selList.length === 0 ? (
@@ -506,6 +555,15 @@ export default function PriceRequestModal() {
 															<small>Listed</small>
 															<span>{inr(rowPrice)}</span>
 														</div>
+														<ThemeSelect
+															label={`Size for ${p.name}`}
+															value={itemSizes[idx] || ''}
+															options={PACK_SIZES}
+															placeholder='Select size'
+															allowClear
+															className='pr-size-select'
+															onChange={(v) => setRowSize(idx, v)}
+														/>
 														<div className='mobile-in pr-row-neg-input'>
 															<span>₹</span>
 															<input
@@ -567,7 +625,7 @@ export default function PriceRequestModal() {
 
 								<div className='pr-cart-list-head'>
 									<span>Product</span>
-									<span>Listed vs. Your Negotiated Price</span>
+									<span>Listed • Size • Your Price</span>
 								</div>
 
 								<div className='pr-cart-list'>
@@ -598,6 +656,15 @@ export default function PriceRequestModal() {
 														<small>Listed</small>
 														<span>{inr(rowPrice)}</span>
 													</div>
+													<ThemeSelect
+														label={`Size for ${itemName(item)}`}
+														value={itemSizes[idx] || ''}
+														options={PACK_SIZES}
+														placeholder='Select size'
+														allowClear
+														className='pr-size-select'
+														onChange={(v) => setRowSize(idx, v)}
+													/>
 													<div className='mobile-in pr-row-neg-input'>
 														<span>₹</span>
 														<input

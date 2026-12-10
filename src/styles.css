@@ -762,7 +762,7 @@ dialog.custom-modal::backdrop { background: rgba(10, 20, 10, 0.65); backdrop-fil
   border-color: var(--amber);
 }
 dialog.pr-dialog {
-  width: min(860px, calc(100vw - 24px));
+  width: min(920px, calc(100vw - 24px));
   border-radius: 22px;
 }
 dialog.pr-dialog .dlg-head {
@@ -1210,6 +1210,22 @@ dialog.pr-dialog .dlg-foot [data-fg-tracking-notice] {
 .pr-theme-select-btn svg {
   color: var(--forest);
   flex-shrink: 0;
+}
+.pr-theme-select-btn.is-placeholder {
+  color: var(--ink-soft);
+  font-weight: 600;
+  background: var(--surface);
+}
+.pr-size-select .pr-theme-select-btn {
+  min-width: 112px;
+  justify-content: space-between;
+  padding: 8px 10px;
+}
+.pr-theme-select-clear {
+  color: var(--ink-soft);
+  font-style: italic;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 2px;
 }
 .pr-theme-select-menu {
   position: fixed;

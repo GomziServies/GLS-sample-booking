@@ -172,6 +172,7 @@ export async function submitSamplePriceRequest(d: {
 	description: string
 	items: CartItem[]
 	item_negotiated_prices?: Array<number | null>
+	item_sizes?: Array<string | null>
 }): Promise<PriceRequestResponse> {
 	const tracked = await withVisitorTracking({
 		name: d.customer.name,
@@ -188,6 +189,7 @@ export async function submitSamplePriceRequest(d: {
 		items: d.items.map((item, idx) => ({
 			...toPayloadItem(item),
 			negotiated_price: d.item_negotiated_prices?.[idx] ?? null,
+			requested_size: d.item_sizes?.[idx] || null,
 		})),
 		visitor_id,
 	})
