@@ -11,7 +11,7 @@ const isLocal =
 	location.hostname.endsWith('.local')
 
 export const API_BASE = (
-	import.meta.env.VITE_API_BASE_URL || (isLocal ? `http://${location.hostname}` : 'https://api.fggroup.in')
+	import.meta.env.VITE_API_BASE_URL || (isLocal ? `http://${location.hostname}:8080` : 'https://api.fggroup.in')
 ).replace(/\/+$/, '')
 const PUBLIC = `${API_BASE}/public/v1`
 
@@ -208,4 +208,64 @@ export function loadRazorpay() {
 		}
 		document.body.appendChild(s)
 	}))
+}
+
+export interface FeedbackProduct {
+	_id: string
+	product_name: string
+	product_code?: string
+	flavour?: string
+	variant?: string
+	pack?: string
+	quantity?: number
+	price?: number
+	bundle?: string
+	bundle_price?: number
+	rating?: number
+	remarks?: string
+}
+
+export interface SampleBookingFeedbackData {
+	_id: string
+	customer_name?: string
+	company_name?: string
+	email?: string
+	mobile?: string
+	order_id?: string
+	invoice_number?: string
+	amount?: number
+	booking_date?: string
+	createdAt?: string
+	sample_status?: string
+	courier_name?: string
+	awb?: string
+	tracking_id?: string
+	tracking_link?: string
+	note?: string
+	products: FeedbackProduct[]
+}
+
+export async function getSampleBookingForFeedback(id: string): Promise<SampleBookingFeedbackData> {
+	const res = await fetch(`${PUBLIC}/gls-sample-booking/feedback?id=${encodeURIComponent(id)}`, {
+		headers: { Accept: 'application/json' },
+	})
+	const json = await res.json().catch(() => ({}))
+	if (!res.ok) throw new Error(json?.message || 'Could not load sample order details.')
+	const list = Array.isArray(json?.data) ? json.data : json?.data ? [json.data] : []
+	if (!list.length) throw new Error('Sample order not found.')
+	return list[0]
+}
+
+export async function submitSampleBookingFeedback(payload: {
+	id: string
+	products: Array<{ _id: string; product_name: string; rating: number; remarks: string }>
+}): Promise<SampleBookingFeedbackData> {
+	const res = await fetch(`${PUBLIC}/gls-sample-booking/feedback`, {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify(payload),
+	})
+	const json = await res.json().catch(() => ({}))
+	if (!res.ok) throw new Error(json?.message || 'Could not submit feedback. Please try again.')
+	return json?.data
 }

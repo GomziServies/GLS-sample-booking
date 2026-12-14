@@ -3,6 +3,7 @@ import CheckoutDialog from '../components/CheckoutDialog'
 import CartDrawer from '../components/CartDrawer'
 import ComboDialog from '../components/ComboDialog'
 import Dialog, { CloseX, Tick } from '../components/Dialog'
+import FeedbackView from '../components/FeedbackView'
 import { Footer, goHome, Header } from '../components/Layout'
 import OtpPanel, { type OtpSession } from '../components/OtpPanel'
 import PriceRequestModal from '../components/PriceRequestModal'
@@ -787,9 +788,27 @@ function InvoiceView() {
 }
 
 /* ============== page ============== */
+function parseFeedbackParam(hash: string): string | null {
+	const searchParams = new URLSearchParams(location.search)
+	const queryId = searchParams.get('feedback')
+	if (queryId) return queryId
+	if (hash === 'feedback' || hash.startsWith('feedback?')) {
+		const qIndex = hash.indexOf('?')
+		const params = new URLSearchParams(qIndex >= 0 ? hash.slice(qIndex + 1) : '')
+		return params.get('id') || searchParams.get('id') || ''
+	}
+	return null
+}
+
 export default function SampleBooking() {
 	const hash = useHash()
-	const view = hash === 'pricing' || hash === 'consult' || hash === 'invoice' ? hash : 'home'
+	const feedbackId = parseFeedbackParam(hash)
+	const view =
+		feedbackId !== null
+			? 'feedback'
+			: hash === 'pricing' || hash === 'consult' || hash === 'invoice'
+			? hash
+			: 'home'
 	const lastView = useRef(view)
 	useEffect(() => {
 		if (view !== lastView.current) window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
@@ -807,6 +826,7 @@ export default function SampleBooking() {
 				{view === 'pricing' && <PricingView />}
 				{view === 'consult' && <ConsultView />}
 				{view === 'invoice' && <InvoiceView />}
+				{view === 'feedback' && <FeedbackView bookingId={feedbackId || ''} />}
 			</main>
 			<Footer />
 			<ProductDialog />
