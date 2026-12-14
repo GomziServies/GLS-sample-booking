@@ -46,6 +46,17 @@ export default function FeedbackView({ bookingId }: { bookingId: string }) {
 	const [hoveredStar, setHoveredStar] = useState<Record<string, number>>({})
 	const [submitting, setSubmitting] = useState(false)
 	const [submitted, setSubmitted] = useState(false)
+	const [showSuccessToast, setShowSuccessToast] = useState(false)
+
+	useEffect(() => {
+		setShowSuccessToast(false)
+	}, [bookingId])
+
+	useEffect(() => {
+		if (!showSuccessToast) return
+		const timer = setTimeout(() => setShowSuccessToast(false), 4500)
+		return () => clearTimeout(timer)
+	}, [showSuccessToast])
 
 	useEffect(() => {
 		let cancelled = false
@@ -86,6 +97,17 @@ export default function FeedbackView({ bookingId }: { bookingId: string }) {
 		setItems((prev) => prev.map((it) => (it._id === productId ? { ...it, rating } : it)))
 	}
 
+	const handleRatingInputChange = (productId: string, raw: string) => {
+		if (raw.trim() === '') {
+			setRating(productId, 0)
+			return
+		}
+		const parsed = Number(raw)
+		if (!Number.isFinite(parsed)) return
+		const clamped = Math.max(0, Math.min(5, Math.round(parsed * 10) / 10))
+		setRating(productId, clamped)
+	}
+
 	const setRemarks = (productId: string, remarks: string) => {
 		setItems((prev) => prev.map((it) => (it._id === productId ? { ...it, remarks } : it)))
 	}
@@ -93,9 +115,9 @@ export default function FeedbackView({ bookingId }: { bookingId: string }) {
 	const handleSubmit = async (e: FormEvent) => {
 		e.preventDefault()
 		if (!booking) return
-		const unrated = items.find((it) => !it.rating || it.rating < 1 || it.rating > 5)
+		const unrated = items.find((it) => !Number.isFinite(it.rating) || it.rating < 1 || it.rating > 5)
 		if (unrated) {
-			toast(`Please select a star rating for "${unrated.product_name}"`)
+			toast(`Please enter a rating between 1 and 5 for "${unrated.product_name}"`)
 			return
 		}
 
@@ -106,11 +128,13 @@ export default function FeedbackView({ bookingId }: { bookingId: string }) {
 				products: items.map((it) => ({
 					_id: it._id,
 					product_name: it.product_name,
-					rating: it.rating,
+					rating: Math.round(it.rating * 10) / 10,
 					remarks: it.remarks.trim(),
 				})),
 			})
 			setSubmitted(true)
+			setShowSuccessToast(true)
+			window.scrollTo({ top: 0, behavior: 'smooth' })
 			toast('Thank you! Your sample feedback has been saved.')
 		} catch (err: any) {
 			toast(err?.message || 'Could not submit feedback. Please try again.')
@@ -121,6 +145,72 @@ export default function FeedbackView({ bookingId }: { bookingId: string }) {
 
 	return (
 		<section className='view' style={{ maxWidth: 860, margin: '0 auto', paddingBottom: 48 }}>
+			{showSuccessToast && (
+				<div
+					role='status'
+					aria-live='polite'
+					style={{
+						position: 'fixed',
+						top: 20,
+						right: 20,
+						zIndex: 9999,
+						maxWidth: 'calc(100vw - 32px)',
+						minWidth: 280,
+						display: 'flex',
+						alignItems: 'center',
+						gap: 12,
+						padding: '14px 16px',
+						borderRadius: 12,
+						background: '#166534',
+						color: '#ffffff',
+						boxShadow: '0 12px 30px rgba(0, 0, 0, 0.22)',
+						border: '1px solid #22c55e',
+					}}
+				>
+					<span
+						style={{
+							width: 28,
+							height: 28,
+							borderRadius: '50%',
+							background: '#22c55e',
+							color: '#ffffff',
+							display: 'inline-flex',
+							alignItems: 'center',
+							justifyContent: 'center',
+							fontWeight: 700,
+							fontSize: 15,
+							flexShrink: 0,
+						}}
+					>
+						✓
+					</span>
+					<div style={{ flex: 1 }}>
+						<div style={{ fontWeight: 700, fontSize: 14, lineHeight: 1.3 }}>
+							Rating Submitted Successfully!
+						</div>
+						<div style={{ fontSize: 12.5, opacity: 0.92, marginTop: 2 }}>
+							Thank you for your rating &amp; valuable feedback.
+						</div>
+					</div>
+					<button
+						type='button'
+						onClick={() => setShowSuccessToast(false)}
+						aria-label='Close notification'
+						style={{
+							background: 'transparent',
+							border: 'none',
+							color: '#ffffff',
+							fontSize: 18,
+							lineHeight: 1,
+							cursor: 'pointer',
+							padding: '2px 6px',
+							opacity: 0.85,
+						}}
+					>
+						×
+					</button>
+				</div>
+			)}
 			<div className='page-head'>
 				<h1 className='bar'>Sample Trial Feedback</h1>
 				<p className='lede'>
@@ -167,41 +257,109 @@ export default function FeedbackView({ bookingId }: { bookingId: string }) {
 				</div>
 			)}
 
-			{!loading && !error && booking && (
-				<>
-					{submitted && (
+			{!loading && !error && booking && submitted && (
+				<div
+					style={{
+						background: '#ffffff',
+						border: '1px solid #bbf7d0',
+						borderRadius: 20,
+						padding: '36px 24px',
+						textAlign: 'center',
+						boxShadow: '0 8px 28px rgba(22, 101, 52, 0.08)',
+					}}>
+					<div
+						style={{
+							width: 64,
+							height: 64,
+							borderRadius: '50%',
+							background: '#dcfce7',
+							border: '2px solid #22c55e',
+							color: '#166534',
+							display: 'inline-flex',
+							alignItems: 'center',
+							justifyContent: 'center',
+							fontSize: 30,
+							fontWeight: 800,
+							marginBottom: 16,
+						}}>
+						✓
+					</div>
+					<h2 style={{ margin: '0 0 8px', fontSize: 24, fontWeight: 800, color: '#166534' }}>
+						Thank You for Your Feedback!
+					</h2>
+					<p style={{ margin: '0 auto 20px', maxWidth: 520, fontSize: 15, color: '#475569', lineHeight: 1.55 }}>
+						{booking.customer_name ? `Thank you, ${booking.customer_name}! ` : ''}
+						Your sample review has been submitted successfully. Our Gomzi Life Science team truly appreciates your
+						valuable feedback.
+					</p>
+
+					{items.length > 0 && (
 						<div
 							style={{
-								background: '#f0fdf4',
-								border: '1px solid #bbf7d0',
+								background: '#f8fafc',
+								border: '1px solid #e2e8f0',
 								borderRadius: 14,
-								padding: '16px 20px',
-								marginBottom: 20,
+								padding: '14px 16px',
+								margin: '0 auto 24px',
+								maxWidth: 520,
 								display: 'flex',
-								flexWrap: 'wrap',
-								alignItems: 'center',
-								justifyContent: 'space-between',
-								gap: 12,
+								flexDirection: 'column',
+								gap: 8,
+								textAlign: 'left',
 							}}>
-							<div>
-								<div style={{ fontWeight: 700, color: '#166534', fontSize: 15 }}>
-									Feedback Submitted Successfully!
-								</div>
-								<div style={{ fontSize: 13, color: '#15803d', marginTop: 2 }}>
-									Thank you for rating your samples. You can update your rating anytime or browse more products.
-								</div>
+							<div style={{ fontSize: 12, fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>
+								Submitted Ratings Summary
 							</div>
-							<button
-								type='button'
-								className='btn btn-primary'
-								onClick={() => {
-									location.hash = 'whey'
-								}}>
-								Browse Products
-							</button>
+							{items.map((it) => (
+								<div
+									key={it._id}
+									style={{
+										display: 'flex',
+										alignItems: 'center',
+										justifyContent: 'space-between',
+										gap: 12,
+										fontSize: 14,
+										color: '#0f172a',
+									}}>
+									<span style={{ fontWeight: 600 }}>{it.product_name}</span>
+									<span
+										style={{
+											background: '#fef9c3',
+											border: '1px solid #facc15',
+											color: '#854d0e',
+											borderRadius: 999,
+											padding: '2px 10px',
+											fontSize: 13,
+											fontWeight: 700,
+											whiteSpace: 'nowrap',
+										}}>
+										{Number(it.rating.toFixed(1))} ★
+									</span>
+								</div>
+							))}
 						</div>
 					)}
 
+					<div
+						style={{
+							display: 'flex',
+							flexWrap: 'wrap',
+							alignItems: 'center',
+							justifyContent: 'center',
+							gap: 12,
+						}}>
+						<button type='button' className='btn btn-ghost' onClick={() => setSubmitted(false)}>
+							← Back to Review
+						</button>
+						<button type='button' className='btn btn-primary' onClick={goHome}>
+							Go to Home
+						</button>
+					</div>
+				</div>
+			)}
+
+			{!loading && !error && booking && !submitted && (
+				<>
 					<form onSubmit={handleSubmit}>
 						<div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
 							{(booking.products || []).map((prod, idx) => {
@@ -295,27 +453,27 @@ export default function FeedbackView({ bookingId }: { bookingId: string }) {
 												</div>
 											</div>
 
-											{/* 1-5 Star Rating */}
-											<div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
+											{/* 1-5 Star Rating (supports decimals like 2.5, 4.1) */}
+											<div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
 												<div
 													role='radiogroup'
 													aria-label={`Rating for ${prod.product_name}`}
 													style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
 													onMouseLeave={() => setHoveredStar((p) => ({ ...p, [pid]: 0 }))}>
 													{STAR_VALUES.map((star) => {
-														const filled = star <= displayStars
+														const fillRatio = Math.max(0, Math.min(1, displayStars - (star - 1)))
 														return (
 															<button
 																key={star}
 																type='button'
 																aria-label={`${star} star`}
-																aria-checked={current.rating === star}
+																aria-checked={Math.round(current.rating) === star}
 																role='radio'
 																onMouseEnter={() => setHoveredStar((p) => ({ ...p, [pid]: star }))}
 																onClick={() => setRating(pid, star)}
 																style={{
-																	background: filled ? '#fef9c3' : '#f8fafc',
-																	border: `1px solid ${filled ? '#facc15' : '#e2e8f0'}`,
+																	background: fillRatio > 0 ? '#fef9c3' : '#f8fafc',
+																	border: `1px solid ${fillRatio > 0 ? '#facc15' : '#e2e8f0'}`,
 																	borderRadius: 8,
 																	width: 36,
 																	height: 36,
@@ -324,18 +482,56 @@ export default function FeedbackView({ bookingId }: { bookingId: string }) {
 																	justifyContent: 'center',
 																	fontSize: 20,
 																	lineHeight: 1,
-																	color: filled ? '#eab308' : '#cbd5e1',
 																	cursor: 'pointer',
 																	transition: 'all 0.12s ease',
 																}}>
-																★
+																<span style={{ position: 'relative', display: 'inline-block', lineHeight: 1 }}>
+																	<span style={{ color: '#cbd5e1' }}>★</span>
+																	{fillRatio > 0 && (
+																		<span
+																			style={{
+																				position: 'absolute',
+																				left: 0,
+																				top: 0,
+																				overflow: 'hidden',
+																				width: `${fillRatio * 100}%`,
+																				color: '#eab308',
+																				whiteSpace: 'nowrap',
+																			}}>
+																			★
+																		</span>
+																	)}
+																</span>
 															</button>
 														)
 													})}
 												</div>
-												<span style={{ fontSize: 12, fontWeight: 600, color: current.rating ? '#4d7c0f' : '#94a3b8' }}>
-													{current.rating ? `${current.rating} / 5 selected` : 'Tap a star to rate'}
-												</span>
+												<div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+													<input
+														type='number'
+														min={1}
+														max={5}
+														step={0.1}
+														placeholder='e.g. 4.1'
+														value={current.rating > 0 ? current.rating : ''}
+														onChange={(e) => handleRatingInputChange(pid, e.target.value)}
+														aria-label={`Exact decimal rating for ${prod.product_name}`}
+														style={{
+															width: 72,
+															padding: '4px 8px',
+															borderRadius: 8,
+															border: '1px solid #cbd5e1',
+															fontSize: 13,
+															fontWeight: 600,
+															textAlign: 'center',
+															color: '#0f172a',
+															background: '#ffffff',
+														}}
+													/>
+													<span style={{ fontSize: 12, fontWeight: 600, color: current.rating ? '#4d7c0f' : '#94a3b8' }}>
+														{current.rating ? `${Number(current.rating.toFixed(1))} / 5 selected` : 'Tap star or enter 1–5'}
+													</span>
+												</div>
 											</div>
 										</div>
 
