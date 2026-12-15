@@ -472,8 +472,8 @@ export default function FeedbackView({ bookingId }: { bookingId: string }) {
 																onMouseEnter={() => setHoveredStar((p) => ({ ...p, [pid]: star }))}
 																onClick={() => setRating(pid, star)}
 																style={{
-																	background: fillRatio > 0 ? '#fef9c3' : '#f8fafc',
-																	border: `1px solid ${fillRatio > 0 ? '#facc15' : '#e2e8f0'}`,
+																	background: fillRatio === 1 ? '#fef9c3' : '#f8fafc',
+																	border: `1px solid ${fillRatio === 1 ? '#facc15' : '#e2e8f0'}`,
 																	borderRadius: 8,
 																	width: 36,
 																	height: 36,
@@ -506,30 +506,52 @@ export default function FeedbackView({ bookingId }: { bookingId: string }) {
 														)
 													})}
 												</div>
-												<div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-													<input
-														type='number'
-														min={1}
-														max={5}
-														step={0.1}
-														placeholder='e.g. 4.1'
-														value={current.rating > 0 ? current.rating : ''}
-														onChange={(e) => handleRatingInputChange(pid, e.target.value)}
-														aria-label={`Exact decimal rating for ${prod.product_name}`}
+												<div
+													style={{
+														display: 'flex',
+														alignItems: 'center',
+														justifyContent: 'flex-end',
+														flexWrap: 'wrap',
+														gap: 8,
+														marginTop: 2,
+													}}>
+													<label
 														style={{
-															width: 72,
-															padding: '4px 8px',
+															display: 'inline-flex',
+															alignItems: 'center',
+															gap: 4,
+															padding: '3px 9px',
 															borderRadius: 8,
-															border: '1px solid #cbd5e1',
-															fontSize: 13,
-															fontWeight: 600,
-															textAlign: 'center',
-															color: '#0f172a',
+															border: `1px solid ${current.rating ? '#84cc16' : '#cbd5e1'}`,
 															background: '#ffffff',
-														}}
-													/>
+															boxShadow: '0 1px 2px rgba(15, 23, 42, 0.04)',
+														}}>
+														<span style={{ fontSize: 11.5, fontWeight: 600, color: '#64748b' }}>Rating</span>
+														<input
+															type='number'
+															min={1}
+															max={5}
+															step={0.1}
+															placeholder='4.5'
+															value={current.rating > 0 ? current.rating : ''}
+															onChange={(e) => handleRatingInputChange(pid, e.target.value)}
+															aria-label={`Exact decimal rating for ${prod.product_name}`}
+															style={{
+																width: 48,
+																padding: '2px 2px',
+																border: 'none',
+																outline: 'none',
+																fontSize: 13,
+																fontWeight: 700,
+																textAlign: 'center',
+																color: '#0f172a',
+																background: 'transparent',
+															}}
+														/>
+														<span style={{ fontSize: 12, fontWeight: 600, color: '#64748b' }}>/ 5</span>
+													</label>
 													<span style={{ fontSize: 12, fontWeight: 600, color: current.rating ? '#4d7c0f' : '#94a3b8' }}>
-														{current.rating ? `${Number(current.rating.toFixed(1))} / 5 selected` : 'Tap star or enter 1–5'}
+														{current.rating ? `${Number(current.rating.toFixed(1))} ★ selected` : 'Tap star or type'}
 													</span>
 												</div>
 											</div>
