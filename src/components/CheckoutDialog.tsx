@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { STATES } from '../data/catalog'
-import { createSampleOrder, invoiceUrl, invoiceUrlByOrderId, loadRazorpay, sendOtp, verifySamplePayment, type ConfirmedOrder, type CreatedOrder, type Customer } from '../lib/api'
-import { customBeakerSvg, grandTotalOf, inr, isCustom, itemImg, itemName, itemPrice, itemSub, shipNudge, shippingOf, subtotalOf, validEmail, validMobile, validPin, type CartItem } from '../lib/helpers'
+import { createSampleOrder, invoiceUrl, invoiceUrlByOrderId, loadRazorpay, sendOtp, verifySamplePayment, type ConfirmedOrder, type CouponValidation, type CreatedOrder, type Customer } from '../lib/api'
+import { couponTotalsOf, customBeakerSvg, inr, isCustom, itemImg, itemName, itemPrice, itemSub, shipNudge, validEmail, validMobile, validPin, type CartItem } from '../lib/helpers'
 import { IMG } from '../lib/images'
+import CouponBox from './CouponBox'
 import Dialog, { CloseX, Tick } from './Dialog'
 import { goHome } from './Layout'
 import OtpPanel, { type OtpSession } from './OtpPanel'
 import { useShop } from './ShopContext'
 
-const TITLES = ['Your cart', 'Delivery details', 'Verify your email', 'Payment', 'Order placed']
 const PAY_METHODS = [
 	{ value: 'UPI', label: 'UPI', small: 'GPay, PhonePe, Paytm or any UPI app', rzp: 'upi' },
 	{ value: 'Card', label: 'Debit or credit card', small: 'Visa, Mastercard, RuPay', rzp: 'card' },
@@ -80,8 +80,9 @@ function LineItems({ box, onRemove }: { box: CartItem[]; onRemove?: (idx: number
 }
 
 /* Totals as the browser sees them; once the server has priced the order its figures are shown instead. */
-function Totals({ box, priced }: { box: CartItem[]; priced?: CreatedOrder | null }) {
-	const sub = priced?.subtotal ?? subtotalOf(box), ship = priced?.shipping ?? shippingOf(box), total = priced?.amount ?? grandTotalOf(box)
+function Totals({ box, coupon, priced }: { box: CartItem[]; coupon: CouponValidation | null; priced?: CreatedOrder | null }) {
+	const { sub, ship, discount, total, origTotal } = couponTotalsOf(box, coupon, priced)
+	const code = priced?.coupon_code || coupon?.code
 	return (
 		<>
 			<div className='totals'>
@@ -93,12 +94,23 @@ function Totals({ box, priced }: { box: CartItem[]; priced?: CreatedOrder | null
 					<span>Shipping</span>
 					<span>{ship ? inr(ship) : 'Free'}</span>
 				</div>
+				{discount > 0 && (
+					<div className='coupon-disc'>
+						<span>Coupon{code ? ` (${code})` : ''}</span>
+						<span>−{inr(discount)}</span>
+					</div>
+				)}
 				<div className='grand'>
 					<span>Total (incl. GST)</span>
-					<span>{inr(total)}</span>
+					<span>
+						{discount > 0 && <s className='strike'>{inr(origTotal)}</s>}
+						{inr(total)}
+					</span>
 				</div>
 			</div>
-			<p className='ship-note'>{shipNudge(box)}</p>
+			<p className='ship-note'>
+				{discount > 0 && total === 0 ? `New Year Offer (${code}) applied — samples and shipping are free.` : shipNudge(box)}
+			</p>
 		</>
 	)
 }
@@ -106,7 +118,7 @@ function Totals({ box, priced }: { box: CartItem[]; priced?: CreatedOrder | null
 interface Done { order: ConfirmedOrder; items: { name: string; sub: string }[] }
 
 export default function CheckoutDialog() {
-	const { box, removeAt, clearBox, checkout, closeCheckout, setTermsOpen, toast } = useShop()
+	const { box, removeAt, clearBox, checkout, closeCheckout, setTermsOpen, toast, coupon, removeCoupon } = useShop()
 	const [step, setStep] = useState(0)
 	const [cust, setCust] = useState<Customer>(EMPTY)
 	const [bad, setBad] = useState<Record<string, boolean>>({})
@@ -136,6 +148,10 @@ export default function CheckoutDialog() {
 	useEffect(() => {
 		if (bodyRef.current) bodyRef.current.scrollTop = 0
 	}, [step])
+
+	useEffect(() => {
+		setCreated(null)
+	}, [coupon?.code])
 
 	const go = (s: number) => {
 		if (s < 3) setCreated(null) // details or cart may change, so the server prices it again
@@ -188,10 +204,32 @@ export default function CheckoutDialog() {
 		setPayErr('')
 		setPayTried(true)
 		try {
-			const order = created ?? (await createSampleOrder(otp!.verification_id, cust, box, method))
+			const isFreeCheckout = Boolean(coupon?.free_order)
+			const order = created ?? (await createSampleOrder(otp!.verification_id, cust, box, isFreeCheckout ? 'Coupon' : method, coupon?.code))
 			setCreated(order)
-			await loadRazorpay()
 			const items = box.map((i) => ({ name: itemName(i), sub: itemSub(i) }))
+
+			// Free ₹0 coupon orders confirm directly on the server without opening Razorpay
+			if (order.free_order || (order.amount === 0 && order.confirmed)) {
+				const confirmed = order.confirmed ?? {
+					order_id: order.order_id,
+					amount: 0,
+					coupon_code: order.coupon_code || coupon?.code,
+					payment_method: `Coupon (${order.coupon_code || coupon?.code || 'Free'})`,
+					paid_at: new Date().toISOString(),
+					customer_name: cust.name,
+					email: cust.email,
+				}
+				setDone({ order: confirmed, items })
+				clearBox()
+				removeCoupon()
+				setStep(4)
+				setPaying(false)
+				return
+			}
+
+			if (!order.razorpay) throw new Error('Payment window could not be started. Please try again.')
+			await loadRazorpay()
 			const rzp = new window.Razorpay!({
 				key: order.razorpay.key,
 				order_id: order.razorpay.order_id,
@@ -208,6 +246,7 @@ export default function CheckoutDialog() {
 						const confirmed = await verifySamplePayment(r)
 						setDone({ order: confirmed, items })
 						clearBox()
+						removeCoupon()
 						setStep(4)
 					} catch (ex: any) {
 						setPayErr(`${ex.message} If money was taken, your order is safe: we’ll confirm it by email.`)
@@ -226,19 +265,30 @@ export default function CheckoutDialog() {
 			showRazorpay(true)
 			rzp.open()
 		} catch (ex: any) {
-			setPayErr(ex.message)
+			const msg = String(ex?.message || '')
+			if (/coupon|expired/i.test(msg)) {
+				removeCoupon()
+				setCreated(null)
+			}
+			setPayErr(msg)
 			setPaying(false)
 		}
 	}
 
-	const total = created?.amount ?? grandTotalOf(box)
+	const pricing = couponTotalsOf(box, coupon, created)
+	const total = pricing.total
+	const isFreeOrder = Boolean(created?.free_order || (box.length > 0 && coupon?.free_order && total === 0))
+	const titles = ['Your cart', 'Delivery details', 'Verify your email', isFreeOrder ? 'Confirm free order' : 'Payment', 'Order placed']
 	let body: React.ReactNode = null, foot: React.ReactNode = null
 
 	if (step === 0) {
 		body = box.length ? (
 			<>
 				<LineItems box={box} onRemove={removeAt} />
-				<Totals box={box} />
+				<div style={{ marginTop: 14 }}>
+					<CouponBox onApplied={() => setCreated(null)} onRemoved={() => setCreated(null)} />
+				</div>
+				<Totals box={box} coupon={coupon} />
 			</>
 		) : (
 			<div className='empty'>
@@ -315,6 +365,9 @@ export default function CheckoutDialog() {
 						<input maxLength={15} style={{ textTransform: 'uppercase' }} {...field('gst')} />
 					</label>
 				</div>
+				<div style={{ marginTop: 14 }}>
+					<CouponBox onApplied={() => setCreated(null)} onRemoved={() => setCreated(null)} />
+				</div>
 				<label className='consent'>
 					<input type='checkbox' name='terms' checked={cust.terms} required onChange={(e) => setCust({ ...cust, terms: e.target.checked })} />
 					<span>
@@ -351,22 +404,31 @@ export default function CheckoutDialog() {
 		body = (
 			<>
 				<LineItems box={box} />
-				<Totals box={box} priced={created} />
+				<Totals box={box} coupon={coupon} priced={created} />
 				<p className='note' style={{ margin: '14px 0 6px' }}>
 					Delivering to {cust.name}, {[cust.addr1, cust.addr2, cust.city, cust.state, cust.pin].filter(Boolean).join(', ')}
 				</p>
-				<div className='opt-label'>Pay with</div>
-				<div className='pay-opts'>
-					{PAY_METHODS.map((m) => (
-						<label key={m.value}>
-							<input type='radio' name='pm' value={m.value} checked={method === m.value} onChange={() => setMethod(m.value)} />
-							<span>
-								{m.label}
-								<small>{m.small}</small>
-							</span>
-						</label>
-					))}
-				</div>
+				{isFreeOrder ? (
+					<div className='free-pay-note' role='status'>
+						<b>New Year Offer ({coupon?.code || created?.coupon_code}) applied!</b>
+						<span>Your sample order is completely free at ₹0. Click below to confirm and receive your GST invoice by email.</span>
+					</div>
+				) : (
+					<>
+						<div className='opt-label'>Pay with</div>
+						<div className='pay-opts'>
+							{PAY_METHODS.map((m) => (
+								<label key={m.value}>
+									<input type='radio' name='pm' value={m.value} checked={method === m.value} onChange={() => setMethod(m.value)} />
+									<span>
+										{m.label}
+										<small>{m.small}</small>
+									</span>
+								</label>
+							))}
+						</div>
+					</>
+				)}
 				<p className='err' role='alert' style={{ marginTop: 10 }}>
 					{payErr}
 				</p>
@@ -376,8 +438,10 @@ export default function CheckoutDialog() {
 			<button className='btn btn-primary btn-block' type='button' disabled={paying} onClick={pay}>
 				{paying ? (
 					<>
-						<span className='spinner' /> Processing payment
+						<span className='spinner' /> {isFreeOrder ? 'Confirming order' : 'Processing payment'}
 					</>
+				) : isFreeOrder ? (
+					'Confirm free order (₹0)'
 				) : payTried && payErr ? (
 					'Try payment again'
 				) : (
@@ -389,14 +453,17 @@ export default function CheckoutDialog() {
 
 	if (step === 4 && done) {
 		const o = done.order
+		const freeDone = o.amount === 0
 		body = (
 			<div className='done'>
 				<Tick />
 				<h3 style={{ fontSize: 24 }}>Thank you, {o.customer_name.split(' ')[0]}. Your samples are booked.</h3>
 				<div className='ref'>Order {o.order_id}</div>
 				<p className='note'>
-					Paid {inr(o.amount)}
-					{o.payment_method ? ` by ${o.payment_method}` : ''} on {new Date(o.paid_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}. We’ll dispatch within 2–4 working days and share tracking on WhatsApp.
+					{freeDone
+						? `Booked free (${o.coupon_code ? `coupon ${o.coupon_code}` : '₹0'}) on ${new Date(o.paid_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}. `
+						: `Paid ${inr(o.amount)}${o.payment_method ? ` by ${o.payment_method}` : ''} on ${new Date(o.paid_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}. `}
+					We’ll dispatch within 2–4 working days and share tracking on WhatsApp.
 				</p>
 				{(o.invoice_token || o.order_id) && (
 					<div className='invoice-box'>
@@ -431,7 +498,11 @@ export default function CheckoutDialog() {
 					</div>
 					<div className='mail-body'>
 						<p>Hi {o.customer_name},</p>
-						<p style={{ margin: '8px 0' }}>We’ve received your payment of {inr(o.amount)}. Here’s what’s coming your way:</p>
+						<p style={{ margin: '8px 0' }}>
+							{freeDone
+								? `Your free sample booking (${inr(0)} via ${o.coupon_code || 'coupon'}) is confirmed. Here’s what’s coming your way:`
+								: `We’ve received your payment of ${inr(o.amount)}. Here’s what’s coming your way:`}
+						</p>
 						<ul style={{ margin: '0 0 8px', paddingLeft: 18 }}>
 							{done.items.map((i, k) => (
 								<li key={k}>
@@ -464,11 +535,11 @@ export default function CheckoutDialog() {
 	return (
 		<Dialog open={checkout.open && !rzpOpen} onClose={() => !rzpOpenRef.current && closeCheckout()} labelledBy='cTitle'>
 			<div className='dlg-head'>
-				<h3 id='cTitle'>{TITLES[step]}</h3>
+				<h3 id='cTitle'>{titles[step]}</h3>
 				<CloseX />
 			</div>
 			<ol className='steps' aria-label='Booking progress'>
-				{['Cart', 'Details', 'Verify OTP', 'Payment', 'Confirmed'].map((s, i) => (
+				{['Cart', 'Details', 'Verify OTP', isFreeOrder ? 'Confirm' : 'Payment', 'Confirmed'].map((s, i) => (
 					<li key={s} className={i <= step ? 'on' : undefined} aria-current={i === step ? 'step' : 'false'}>
 						{s}
 					</li>

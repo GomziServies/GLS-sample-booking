@@ -37,13 +37,12 @@ export function Header() {
 				<a href='#' className='logo' aria-label='Gomzi Life Science LLP, all categories' onClick={goHome}>
 					<img src={IMG.logo} alt='Gomzi Life Science LLP' />
 				</a>
-				<div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginLeft: 'auto', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+				<div className='hdr-actions'>
 					<button
 						type='button'
-						className={`btn ${priceSelectMode ? 'btn-primary' : 'btn-request-price'} hdr-req-btn`}
-						onClick={handleHeaderRequestPricing}
-						style={{ fontSize: '13px', padding: '7px 12px', borderRadius: '8px', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-						<svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2.1' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
+						className={`btn hdr-btn ${priceSelectMode ? 'btn-primary' : 'btn-request-price'} hdr-req-btn`}
+						onClick={handleHeaderRequestPricing}>
+						<svg width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2.1' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
 							<path d='M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z' />
 							<line x1='7' y1='7' x2='7.01' y2='7' />
 						</svg>
@@ -54,8 +53,8 @@ export function Header() {
 							{priceSelectMode ? `Done (${priceSelectIds.length})` : 'Pricing'}
 						</span>
 					</button>
-					<a href='#invoice' className='btn btn-ghost' style={{ fontSize: '13px', padding: '6px 12px', border: '1px solid #e2e8f0', borderRadius: '8px', color: '#334155', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-						<svg viewBox='0 0 24 24' width='16' height='16' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round'>
+					<a href='#invoice' className='btn hdr-btn hdr-inv-btn'>
+						<svg viewBox='0 0 24 24' width='15' height='15' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
 							<path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'></path>
 							<polyline points='14 2 14 8 20 8'></polyline>
 							<line x1='12' y1='18' x2='12' y2='12'></line>
@@ -63,8 +62,8 @@ export function Header() {
 						</svg>
 						Invoice
 					</a>
-					<button className='btn btn-primary cart-btn' type='button' aria-label='Open cart' onClick={openDrawer}>
-						<svg viewBox='0 0 24 24' width='20' height='20' aria-hidden='true'>
+					<button className='btn btn-primary hdr-btn cart-btn' type='button' aria-label='Open cart' onClick={openDrawer}>
+						<svg viewBox='0 0 24 24' width='17' height='17' aria-hidden='true'>
 							<path d='M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' />
 							<circle cx='10' cy='20' r='1.5' fill='currentColor' />
 							<circle cx='17' cy='20' r='1.5' fill='currentColor' />

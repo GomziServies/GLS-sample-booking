@@ -45,6 +45,19 @@ export const sendOtp = (mobile: string, email: string) => {
 }
 export const verifyOtp = (verification_id: string, otp: string) => post('/inquiry-otp/verify', { verification_id, otp })
 
+export interface CouponValidation {
+	code: string
+	title: string
+	description?: string
+	free_order?: boolean
+	expires_at?: string | null
+	subtotal?: number
+	base_shipping?: number
+	shipping?: number
+	discount?: number
+	amount?: number
+}
+
 export interface Customer { name: string; company: string; mobile: string; email: string; addr1: string; addr2: string; city: string; pin: string; state: string; gst: string; terms: boolean }
 export interface CreatedOrder {
 	booking_id: string
@@ -52,11 +65,19 @@ export interface CreatedOrder {
 	amount: number
 	subtotal: number
 	shipping: number
-	razorpay: { key: string; order_id: string; amount: number; currency: string }
+	discount?: number
+	coupon_code?: string | null
+	free_order?: boolean
+	confirmed?: ConfirmedOrder
+	razorpay?: { key: string; order_id: string; amount: number; currency: string }
 }
 export interface ConfirmedOrder {
 	order_id: string
 	amount: number
+	subtotal?: number
+	shipping?: number
+	discount?: number
+	coupon_code?: string
 	payment_method?: string
 	paid_at: string
 	customer_name: string
@@ -135,13 +156,20 @@ export async function uploadCustomAttachment(file: Blob | File, filename = 'samp
 	return ''
 }
 
-export const createSampleOrder = (verification_id: string, c: Customer, box: CartItem[], method: string) =>
+export const validateSampleCoupon = (code: string, box: CartItem[] = []) =>
+	post<CouponValidation>('/gls-sample-booking/validate-coupon', {
+		code: code.trim(),
+		items: box.map(toPayloadItem),
+	})
+
+export const createSampleOrder = (verification_id: string, c: Customer, box: CartItem[], method: string, couponCode?: string) =>
 	post<CreatedOrder>('/gls-sample-booking/create-order', {
 		verification_id,
 		customer: { name: c.name, company: c.company, mobile: c.mobile, email: c.email, gstin: c.gst },
 		address: { address_line_1: c.addr1, address_line_2: c.addr2, city: c.city, state: c.state, pin_code: c.pin },
 		items: box.map(toPayloadItem),
 		payment_method: method,
+		...(couponCode?.trim() ? { coupon_code: couponCode.trim() } : {}),
 	})
 
 export const verifySamplePayment = (r: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) =>

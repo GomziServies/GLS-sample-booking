@@ -197,6 +197,22 @@ export function relatedTo(box: CartItem[], limit = 6): Product[] {
 export const subtotalOf =(box: CartItem[]) => box.reduce((a, i) => a + itemPrice(i), 0)
 export const shippingOf = (box: CartItem[]) => (!box.length || subtotalOf(box) >= FREE_SHIP_MIN ? 0 : SHIP_FEE)
 export const grandTotalOf = (box: CartItem[]) => subtotalOf(box) + shippingOf(box)
+export function couponTotalsOf(
+	box: CartItem[],
+	coupon: { code: string; free_order?: boolean } | null,
+	priced?: { subtotal: number; shipping: number; discount?: number; amount: number; coupon_code?: string | null } | null
+) {
+	const sub = priced?.subtotal ?? subtotalOf(box)
+	const baseShip = shippingOf(box)
+	if (priced) {
+		const discount = priced.discount ?? 0
+		return { sub, ship: priced.shipping, baseShip, discount, total: priced.amount, origTotal: sub + baseShip }
+	}
+	if (coupon?.free_order && box.length) {
+		return { sub, ship: 0, baseShip, discount: sub, total: 0, origTotal: sub + baseShip }
+	}
+	return { sub, ship: baseShip, baseShip, discount: 0, total: sub + baseShip, origTotal: sub + baseShip }
+}
 export function shipNudge(box: CartItem[]) {
 	if (!box.length) return `Free shipping on orders of ${inr(FREE_SHIP_MIN)} or more.`
 	const s = subtotalOf(box)

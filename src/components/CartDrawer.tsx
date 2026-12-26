@@ -1,5 +1,6 @@
 import { FREE_SHIP_MIN, MAX_PER_ITEM } from '../data/catalog'
-import { byId, customBeakerSvg, grandTotalOf, inr, isCombo, isCustom, itemCount, itemImg, itemName, itemPrice, itemSub, onImgError, pimg, relatedTo, shipNudge, shippingOf, subtotalOf } from '../lib/helpers'
+import { byId, couponTotalsOf, customBeakerSvg, inr, isCombo, isCustom, itemCount, itemImg, itemName, itemPrice, itemSub, onImgError, pimg, relatedTo, shipNudge, subtotalOf } from '../lib/helpers'
+import CouponBox from './CouponBox'
 import Dialog, { CloseX } from './Dialog'
 import { useShop } from './ShopContext'
 
@@ -30,10 +31,12 @@ function OptionChips({ id, label, options, value, onChange }: { id: string; labe
 /* Right-side cart panel. Opens on "Add to cart" and from the header cart button.
    Order: cart lines, totals and checkout, then "You may also like". */
 export default function CartDrawer() {
-	const { box, drawerOpen, closeDrawer, removeAt, updateAt, quickAdd, openProduct, openCheckout, openCartPriceRequest } = useShop()
+	const { box, drawerOpen, closeDrawer, removeAt, updateAt, quickAdd, openProduct, openCheckout, openCartPriceRequest, coupon } = useShop()
 	const sub = subtotalOf(box)
 	const count = box.reduce((a, i) => a + itemCount(i), 0)
 	const related = relatedTo(box)
+	const pricing = couponTotalsOf(box, coupon)
+	const freeByCoupon = Boolean(box.length && coupon?.free_order)
 
 	return (
 		<Dialog open={drawerOpen} onClose={closeDrawer} labelledBy='drawerTitle' className='drawer'>
@@ -45,10 +48,10 @@ export default function CartDrawer() {
 			</div>
 
 			{/* Always shown, also on an empty cart and after free shipping is unlocked */}
-			<div className={`drawer-ship${sub >= FREE_SHIP_MIN ? ' done' : ''}`}>
-				<span>{shipNudge(box)}</span>
+			<div className={`drawer-ship${sub >= FREE_SHIP_MIN || freeByCoupon ? ' done' : ''}`}>
+				<span>{freeByCoupon ? `New Year Offer (${coupon!.code}) active — free samples & shipping (₹0).` : shipNudge(box)}</span>
 				<span className='ship-track'>
-					<i style={{ width: Math.min(100, (sub / FREE_SHIP_MIN) * 100) + '%' }} />
+					<i style={{ width: freeByCoupon ? '100%' : Math.min(100, (sub / FREE_SHIP_MIN) * 100) + '%' }} />
 				</span>
 			</div>
 
@@ -181,18 +184,28 @@ export default function CartDrawer() {
 
 				{box.length > 0 && (
 					<div className='drawer-summary'>
+						<CouponBox />
 						<div className='totals'>
 							<div>
 								<span>Samples</span>
-								<span>{inr(sub)}</span>
+								<span>{inr(pricing.sub)}</span>
 							</div>
 							<div>
 								<span>Shipping</span>
-								<span>{shippingOf(box) ? inr(shippingOf(box)) : 'Free'}</span>
+								<span>{pricing.ship ? inr(pricing.ship) : 'Free'}</span>
 							</div>
+							{pricing.discount > 0 && (
+								<div className='coupon-disc'>
+									<span>Coupon ({coupon?.code})</span>
+									<span>−{inr(pricing.discount)}</span>
+								</div>
+							)}
 							<div className='grand'>
 								<span>Total (incl. GST)</span>
-								<span>{inr(grandTotalOf(box))}</span>
+								<span>
+									{pricing.discount > 0 && <s className='strike'>{inr(pricing.origTotal)}</s>}
+									{inr(pricing.total)}
+								</span>
 							</div>
 						</div>
 						<button
@@ -202,7 +215,7 @@ export default function CartDrawer() {
 								closeDrawer()
 								openCheckout(1)
 							}}>
-							Checkout
+							{pricing.total === 0 ? 'Continue — Free (₹0)' : 'Checkout'}
 						</button>
 						<button className='btn btn-ghost btn-block' type='button' data-close>
 							Continue shopping
