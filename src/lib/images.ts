@@ -1,9 +1,11 @@
 import type { ImgKey } from '../data/catalog'
+import acv from '../assets/img/acv.webp'
 import bcaa from '../assets/img/bcaa.jpg'
 import certs from '../assets/img/certs.jpg'
 import concentrate from '../assets/img/concentrate.jpg'
 import creatine from '../assets/img/creatine.jpg'
 import eaa from '../assets/img/eaa.jpg'
+import electrolyte from '../assets/img/electrolyte.webp'
 import factory from '../assets/img/factory.jpg'
 import fatburner from '../assets/img/fatburner.jpg'
 import gainer from '../assets/img/gainer.jpg'
@@ -24,7 +26,7 @@ import haccpLogo from '../assets/img/certs/haccp.webp'
 import halalLogo from '../assets/img/certs/halal.webp'
 import kosherLogo from '../assets/img/certs/kosher.webp'
 
-export const IMG: Record<ImgKey, string> = { isolate, lineup, plant, whey60, bcaa, creatine, logo, eaa, yeast, gainer, concentrate, fatburner, tea, peanut, mocha, factory, certs }
+export const IMG: Record<ImgKey, string> = { acv, electrolyte, isolate, lineup, plant, whey60, bcaa, creatine, logo, eaa, yeast, gainer, concentrate, fatburner, tea, peanut, mocha, factory, certs }
 
 /* Certification logos: the same transparent files gomzilifesciences.in uses
    (/assets/images/third-party-manufacturing/), in the same order */

@@ -1,6 +1,6 @@
 /* Catalogue: prices, pack sizes and products. Edit here.
    Prices are re-checked on the server (fg-api src/controllers/public/gls-sample-booking/catalog.js), keep both in sync. */
-export type ImgKey = "isolate" | "lineup" | "plant" | "whey60" | "bcaa" | "creatine" | "logo" | "eaa" | "yeast" | "gainer" | "concentrate" | "fatburner" | "tea" | "peanut" | "mocha" | "factory" | "certs";
+export type ImgKey = "acv" | "electrolyte" | "isolate" | "lineup" | "plant" | "whey60" | "bcaa" | "creatine" | "logo" | "eaa" | "yeast" | "gainer" | "concentrate" | "fatburner" | "tea" | "peanut" | "mocha" | "factory" | "certs";
 export type Shape = "tub" | "jar" | "bottle" | "sachet" | "bar";
 export interface Category { id: string; name: string; line: string; cover: string }
 export interface NutTable { title?: string; head: string[]; rows: string[][] }
@@ -16,6 +16,7 @@ export interface Product {
 
 const WHEY_F: string[] = ["Mawa Kulfi", "Chocolate", "Cookies & Cream", "Coffee", "Belgian Chocolate", "Brownie Chocolate"];
 const PROTEIN_F: string[] = [...WHEY_F, "Cheese Cake", "Birthday Cake", "Kunafa", "Chocolate Hazelnut", "Chocolate Caramel"];
+const EFFERVESCENT_F: string[] = ["Lemon", "Tangy Orange", "Litchi", "Pineapple", "Fruit Punch", "Kiwi"];
 const NEWF: [string, string][] = [["Format", "Powder"], ["Customisable", "Protein %, flavour, sweetener"], ["Nutrition values", "Shared with sample COA"]];
 export const CATEGORIES: Category[] = [
   { id: "whey", name: "Whey Protein", line: "Isolate, concentrate, blends and budget whey. Pick the protein level that fits your brand.", cover: "isolate" },
@@ -133,7 +134,7 @@ export const PRODUCTS: Product[] = [
     id: "eaa", cat: "amino", name: "EAA", img: "eaa", shape: "jar", color: "#1ABC9C", short: "EAA", price: 249, pack: "5 g sample jar",
     desc: "All nine essential amino acids for better recovery and endurance.", card: [["Formulas", "2 options"], ["Add-ons", "Electrolytes"]],
     facts: [["Standard EAA", "Available"], ["Advanced Athlete EAA", "Available"], ["With electrolytes", "Custom"], ["Recovery blend", "Custom"]],
-    variantLabel: "Formula", variants: ["Standard EAA", "Advanced Athlete EAA"], flavours: ["Orange"]
+    variantLabel: "Formula", variants: ["Standard EAA", "Advanced Athlete EAA"], flavours: ["Orange", "Lemon", "Tangy Orange", "Litchi", "Pineapple", "Fruit Punch", "Kiwi"]
   },
   {
     id: "glutamine", cat: "amino", isNew: true, name: "L-Glutamine", shape: "jar", color: "#E9EEF2", dark: true, short: "GLUTAMINE", price: 249, pack: "5 g sample jar",
@@ -153,61 +154,65 @@ export const PRODUCTS: Product[] = [
     desc: "Pump and endurance without caffeine, for evening trainers.", card: [["Format", "Powder"], ["Caffeine", "None"]], facts: NEWF, flavours: ["Mix Fruit", "Watermelon", "Lemon", "Tangy Orange", "Litchi", "Blueberry", "Pineapple", "Cola", "Nimbu Pani", "Fruit Punch", "Kiwi"]
   },
   {
-    id: "electrolyte", cat: "pre", isNew: true, name: "Electrolyte Drink Mix", shape: "sachet", color: "#F28C28", short: "ELECTROLYTES", price: 249, pack: "10 g sachet",
-    desc: "Fast hydration for training, sport and hot weather.", card: [["Format", "Sachets or jar"], ["Sugar", "Low or zero"]], facts: NEWF, flavours: ["Lemon", "Orange", "Watermelon", "Peach Ice"]
+    id: "electrolyte", cat: "pre", isNew: true, name: "Electrolyte Effervescent", img: "electrolyte", shape: "bottle", color: "#F28C28", short: "ELECTROLYTES", price: 149, pack: "20 effervescent tablets",
+    desc: "Fizz-dissolve electrolyte tablets for fast hydration during training, sport and hot weather. Sample pack contains the full 20-tablet tube.", card: [["Format", "Effervescent"], ["Sample", "Full tube, 20 tablets"]], facts: [["Format", "20 effervescent tablets"], ["Sample pack", "Full tube"]], flavours: EFFERVESCENT_F
   },
   /* Weight */
   {
     id: "fatburner", cat: "weight", name: "Fat Burner", img: "fatburner", shape: "jar", color: "#2980B9", short: "FAT BURNER", price: 249, pack: "10 g sample jar",
     desc: "Low-stimulant, jitter-free formula with L-carnitine, green tea, garcinia and only 25 mg caffeine per serving.",
     card: [["Caffeine", "25 mg / serving"], ["Energy", "15.5 kcal"]],
-    facts: [["Serving", "6 g"], ["L-Carnitine L-Tartrate", "1.9 g"], ["Caffeine", "25 mg"], ["Vitamin C, B3, B6, Chromium", "50% RDA each"], ["Dietary fibre", "1.5 g"], ["Energy", "15.5 kcal"]], flavours: ["Blueberry"]
+    facts: [["Serving", "6 g"], ["L-Carnitine L-Tartrate", "1.9 g"], ["Caffeine", "25 mg"], ["Vitamin C, B3, B6, Chromium", "50% RDA each"], ["Dietary fibre", "1.5 g"], ["Energy", "15.5 kcal"]], flavours: ["Blueberry", "Lemon", "Tangy Orange", "Litchi", "Pineapple", "Fruit Punch", "Kiwi"]
   },
   {
     id: "carnitine", cat: "weight", isNew: true, name: "L-Carnitine", shape: "bottle", color: "#16A085", short: "L-CARNITINE", price: 249, pack: "5 capsules",
     desc: "Supports fat metabolism and energy, in capsule form.", card: [["Format", "Capsules"], ["Form", "L-Carnitine L-Tartrate"]], facts: [["Format", "Capsules"], ["Customisable", "Dose per capsule, count"]], flavourLabel: "Format", flavours: ["Capsules"]
   },
   {
-    id: "acv", cat: "weight", isNew: true, name: "Apple Cider Vinegar", shape: "bottle", color: "#C0392B", short: "ACV", price: 249, pack: "5 effervescent tablets",
-    desc: "Effervescent tablets for daily wellness and weight-management routines.", card: [["Format", "Effervescent"], ["Taste", "Apple"]], facts: [["Format", "Effervescent tablets"], ["Customisable", "Flavour, count"]], flavours: ["Green Apple"]
+    id: "acv", cat: "weight", isNew: true, name: "Apple Cider Vinegar Effervescent", img: "electrolyte", shape: "bottle", color: "#C0392B", short: "ACV", price: 149, pack: "20 effervescent tablets",
+    desc: "Effervescent tablets for daily wellness and weight-management routines. Sample pack contains the full 20-tablet tube.", card: [["Format", "Effervescent"], ["Sample", "Full tube, 20 tablets"]], facts: [["Format", "20 effervescent tablets"], ["Sample pack", "Full tube"]], flavours: EFFERVESCENT_F
   },
   /* Wellness */
   {
-    id: "multivitamin", cat: "tablets", isNew: true, name: "Multivitamin", shape: "bottle", color: "#F39C12", short: "MULTIVITAMIN", price: 249, pack: "5 tablets",
+    id: "multivitamin", cat: "tablets", isNew: true, name: "Multivitamin", shape: "bottle", color: "#F39C12", short: "MULTIVITAMIN", price: 190, pack: "60 tablets",
     desc: "Daily vitamins and minerals, in men’s and women’s formulas.", card: [["Format", "Tablets"], ["Formulas", "Men, Women"]], facts: [["Format", "Tablets"], ["Customisable", "Formula, count"]],
     variantLabel: "Formula", variants: ["Men", "Women"], flavourLabel: "Format", flavours: ["Tablets"]
   },
   {
-    id: "pcosTablet", cat: "tablets", isNew: true, name: "PCOS Tablet", shape: "bottle", color: "#E84393", short: "PCOS", price: 249, pack: "5 tablets",
+    id: "pcosTablet", cat: "tablets", isNew: true, name: "PCOS Tablet", shape: "bottle", color: "#E84393", short: "PCOS", price: 190, pack: "60 tablets",
     desc: "Formulated to support hormonal balance and women’s wellness.", card: [["Format", "Tablets"], ["Support", "Hormonal balance"]], facts: [["Format", "Tablets"], ["Customisable", "Formula, count"]],
     flavourLabel: "Format", flavours: ["Tablets"]
   },
   {
-    id: "d3k2", cat: "tablets", isNew: true, name: "D3 + K2 Tablet", shape: "bottle", color: "#F1C40F", dark: true, short: "D3 + K2", price: 249, pack: "5 tablets",
+    id: "d3k2", cat: "tablets", isNew: true, name: "D3 + K2 Tablet", shape: "bottle", color: "#F1C40F", dark: true, short: "D3 + K2", price: 190, pack: "60 tablets",
     desc: "Supports bone strength, calcium absorption and immunity.", card: [["Format", "Tablets"], ["Support", "Bone & immunity"]], facts: [["Format", "Tablets"], ["Customisable", "Strength, count"]],
     flavourLabel: "Format", flavours: ["Tablets"]
   },
   {
-    id: "calcium", cat: "tablets", isNew: true, name: "Calcium Tablet", shape: "bottle", color: "#5DADE2", short: "CALCIUM", price: 249, pack: "5 tablets",
+    id: "calcium", cat: "tablets", isNew: true, name: "Calcium Tablet", shape: "bottle", color: "#5DADE2", short: "CALCIUM", price: 190, pack: "60 tablets",
     desc: "Daily calcium support for strong bones, teeth and joints.", card: [["Format", "Tablets"], ["Support", "Bone health"]], facts: [["Format", "Tablets"], ["Customisable", "Strength, count"]],
     flavourLabel: "Format", flavours: ["Tablets"]
   },
   {
-    id: "vitaminCChewable", cat: "tablets", isNew: true, name: "Vitamin C Chewable Tablet", shape: "bottle", color: "#F39C12", short: "VITAMIN C", price: 249, pack: "5 tablets",
+    id: "vitaminCChewable", cat: "tablets", isNew: true, name: "Vitamin C Chewable Tablet", shape: "bottle", color: "#F39C12", short: "VITAMIN C", price: 190, pack: "60 tablets",
     desc: "Tasty chewable Vitamin C tablets for daily immunity and skin support.", card: [["Format", "Chewable tablets"], ["Support", "Immunity"]], facts: [["Format", "Tablets"], ["Customisable", "Flavour, strength, count"]],
     flavourLabel: "Format", flavours: ["Tablets"]
   },
   {
-    id: "liverHealth", cat: "tablets", isNew: true, name: "Liver Health Tablet", shape: "bottle", color: "#27AE60", short: "LIVER CARE", price: 249, pack: "5 tablets",
+    id: "vitaminCEffervescent", cat: "tablets", isNew: true, name: "Vitamin C Effervescent", img: "electrolyte", shape: "bottle", color: "#F39C12", short: "VITAMIN C", price: 149, pack: "20 effervescent tablets",
+    desc: "Vitamin C effervescent tablets in a full tube sample pack of 20 tablets.", card: [["Format", "Effervescent"], ["Sample", "Full tube, 20 tablets"]], facts: [["Format", "20 effervescent tablets"], ["Sample pack", "Full tube"]], flavours: EFFERVESCENT_F
+  },
+  {
+    id: "liverHealth", cat: "tablets", isNew: true, name: "Liver Health Tablet", shape: "bottle", color: "#27AE60", short: "LIVER CARE", price: 190, pack: "60 tablets",
     desc: "Supports liver detox, digestion and daily metabolic health.", card: [["Format", "Tablets"], ["Support", "Liver wellness"]], facts: [["Format", "Tablets"], ["Customisable", "Extract strength, count"]],
     flavourLabel: "Format", flavours: ["Tablets"]
   },
   {
-    id: "omega", cat: "capsules", isNew: true, name: "Omega-3 Fish Oil", shape: "bottle", color: "#2E86DE", short: "OMEGA-3", price: 249, pack: "5 softgels",
-    desc: "EPA and DHA for heart, brain and joint health.", card: [["Format", "Softgels"], ["Source", "Fish oil"]], facts: [["Format", "Softgels"], ["Customisable", "EPA/DHA strength, count"]], flavourLabel: "Format", flavours: ["Softgels"]
+    id: "omega", cat: "capsules", isNew: true, name: "Omega-3 Fish Oil", shape: "bottle", color: "#2E86DE", short: "OMEGA-3", price: 190, pack: "60 capsules",
+    desc: "EPA and DHA for heart, brain and joint health.", card: [["Format", "Capsules"], ["Source", "Fish oil"]], facts: [["Format", "60 capsules"], ["Customisable", "EPA/DHA strength"]], flavourLabel: "Format", flavours: ["Capsules"]
   },
   {
-    id: "ashwagandha", cat: "capsules", isNew: true, name: "Ashwagandha", shape: "bottle", color: "#7D9D2E", short: "ASHWAGANDHA", price: 249, pack: "5 capsules",
+    id: "ashwagandha", cat: "capsules", isNew: true, name: "Ashwagandha Capsule", shape: "bottle", color: "#7D9D2E", short: "ASHWAGANDHA", price: 249, pack: "60 capsules",
     desc: "Traditional adaptogen for stress, sleep and recovery.", card: [["Format", "Capsules"], ["Extract", "Standardised"]], facts: [["Format", "Capsules or tablets"], ["Customisable", "Extract strength, count"]], flavourLabel: "Format", flavours: ["Capsules"]
   },
   {
@@ -215,7 +220,7 @@ export const PRODUCTS: Product[] = [
     desc: "For skin, hair, nails and joints. Mixes clear in water.", card: [["Format", "Powder"], ["Type", "Hydrolyzed"]], facts: NEWF, flavours: ["Unflavoured", "Orange", "Mixed Berry"]
   },
   {
-    id: "biotin", cat: "capsules", isNew: true, name: "Biotin", shape: "bottle", color: "#D35BA3", short: "BIOTIN", price: 249, pack: "5 capsules",
+    id: "biotin", cat: "capsules", isNew: true, name: "Biotin Capsule", shape: "bottle", color: "#D35BA3", short: "BIOTIN", price: 190, pack: "60 capsules",
     desc: "For healthy hair, skin and nails.", card: [["Format", "Capsules"], ["Strength", "Custom"]], facts: [["Format", "Capsules"], ["Customisable", "Strength, count"]], flavourLabel: "Format", flavours: ["Capsules"]
   },
   /* Peanut butter */
